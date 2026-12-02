@@ -3,7 +3,7 @@
 ## Short-Form Media Habits & Cognitive Performance Decay
 **Institution:** Autonomous University of Barcelona (UAB) & IIIA-CSIC  
 **Course:** Fundamentals of Machine Learning (2026/2026)  
-**Authors:** Abril *(surnames pending edit)*, Guillem Fernández Romans *(NIU: 1794663)*  
+**Authors:** Abril Parages Ripodas *(NIU: 1789076)*, Guillem Fernández Romans *(NIU: 1794663)*  
 **Methodological Framework:** OSEMN (*Obtain, Scrub, Explore, Model, iNterpret*) & *Good Practices for Projects*  
 
 ---

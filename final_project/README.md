@@ -1,7 +1,7 @@
 # Final Project Deliverables: Short-Form Media & Cognitive Performance
 
 **Course:** Fundamentals of Machine Learning (UAB)  
-**Authors:** Abril *(surnames pending edit)*, Guillem Fernández Romans *(NIU: 1794663)*  
+**Authors:** Abril Parages Ripodas *(NIU: 1789076)*, Guillem Fernández Romans *(NIU: 1794663)*  
 **Academic Year:** 2026/2026  
 
 ---

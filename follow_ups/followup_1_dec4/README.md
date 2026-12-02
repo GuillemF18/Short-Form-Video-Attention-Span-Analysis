@@ -1,7 +1,7 @@
 # Follow-Up #1: Obtain, Scrub & Explore (Dec 4)
 
 **Course:** Fundamentals of Machine Learning (UAB)  
-**Authors:** Abril *(surnames pending edit)*, Guillem Fernández Romans *(NIU: 1794663)*  
+**Authors:** Abril Parages Ripodas *(NIU: 1789076)*, Guillem Fernández Romans *(NIU: 1794663)*  
 **Date:** December 4, 2026  
 **Milestone Scope:** OSEMN Framework — Phases 1, 2, and 3 (+ *Good Practices for Projects*)  
 
@@ -20,7 +20,7 @@ We formulate our investigation around the core hypothesis presented to the cours
 This milestone strictly addresses the four Follow-Up #1 requirements and applies the checklist from *Good Practices for Projects.pdf* (Oguz Mulayim):
 
 ### Point 1: Team Organization & Collaborative Agreement
-* **Team Members:** Abril *(surnames pending edit)* and Guillem Fernández Romans *(NIU: 1794663)*.
+* **Team Members:** Abril Parages Ripodas *(NIU: 1789076)* and Guillem Fernández Romans *(NIU: 1794663)*.
 * **Coordination Cadence:** Weekly synchronization meetings on Wednesdays after practical laboratory sessions, complemented by an asynchronous Discord workspace.
 * **Role & Task Division:**
   * **Abril:** Lead for **Exploratory Data Analysis (Phase 3: Explore)** — statistical summaries, cross-platform comparisons (TikTok vs Reels vs Shorts vs Spotlight), univariate distribution plots of `attention_retention_pct` and `cognitive_decay_tier`, and Pearson correlation heatmaps.

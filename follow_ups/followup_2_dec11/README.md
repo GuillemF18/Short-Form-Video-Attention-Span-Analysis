@@ -1,7 +1,7 @@
 # Follow-Up #2: Model & iNterpret (Dec 11)
 
 **Course:** Fundamentals of Machine Learning (UAB)  
-**Authors:** Abril *(surnames pending edit)*, Guillem Fernández Romans *(NIU: 1794663)*  
+**Authors:** Abril Parages Ripodas *(NIU: 1789076)*, Guillem Fernández Romans *(NIU: 1794663)*  
 **Date:** December 11, 2026  
 **Milestone Scope:** OSEMN Framework — Phases 4 (Model) and 5 (iNterpret)  
 
