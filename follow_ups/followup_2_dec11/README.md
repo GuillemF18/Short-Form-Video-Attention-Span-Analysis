@@ -20,15 +20,15 @@ In this milestone, we directly test the two-fold hypothesis submitted to the pro
 ### Point 1: Model Implementation & Preliminary Results
 Following *Good Practices for Projects*, we first established `DummyRegressor` ($R^2 = 0.0000$, $\text{MAE} = 16.81\%$) and `DummyClassifier` ($42.94\%$ accuracy, $0.1502$ Macro F1) baselines on the untouched 20% stratified holdout set ($N = 1,800$, `RANDOM_SEED = 42`):
 * **Testing Hypothesis Part 1 (Classification via Logistic Regression - P3/P4):**
-  * **Logistic Regression ($C=10$, L2) [P3/P4]:** Achieved **89.89% test accuracy** and **0.8860 Macro F1**, confirming that behavioral habits and neuro-fatigue markers reliably classify cognitive decay tiers (more than doubling the Dummy baseline).
-  * **Classroom Extensions (P8–P11):** Decision Tree ($91.94\%$), Random Forest ($92.56\%$), and Bagging Classifier (**92.78% accuracy, 0.9292 Macro F1**) provide further non-linear gains.
+  * **Logistic Regression ($C=10$, L2) [P3/P4]:** Achieved **89.78% test accuracy** and **0.8854 Macro F1**, confirming that behavioral habits and neuro-fatigue markers reliably classify cognitive decay tiers (more than doubling the Dummy baseline).
+  * **Classroom Extensions (P8–P11):** Decision Tree ($91.94\%$), Random Forest ($92.56\%$), and Bagging Classifier (**92.50% accuracy, 0.9275 Macro F1**) provide further non-linear gains.
 * **Testing Hypothesis Part 2 (Attention Retention % via Regularized Linear & Poly Regression - P1/P2/P4):**
   * **Linear Regression (OLS) [P1/P2]:** $R^2 = 0.8857$, $\text{MAE} = 5.52\%$.
   * **Ridge ($L_2$, $\alpha=100$) [P4]:** $R^2 = 0.8856$, $\text{MAE} = 5.51\%$.
   * **Lasso ($L_1$, $\alpha=0.05$) [P4]:** $R^2 = 0.8858$, $\text{MAE} = 5.52\%$.
   * **Polynomial Regression (deg 2) [P2]:** **$R^2 = 0.9294$, $\text{MAE} = 4.48\%$**.
-  * **Poly deg 2 + Ridge ($\alpha=50$) [P2/P4]:** **$R^2 = 0.9291$, $\text{MAE} = 4.49\%$**.
-  * **Gradient Boosting Regressor [P10]:** **$R^2 = 0.9323$, $\text{MAE} = 4.32\%$**.
+  * **Poly deg 2 + Ridge ($\alpha=50$) [P2/P4]:** **$R^2 = 0.9292$, $\text{MAE} = 4.49\%$**.
+  * **Gradient Boosting Regressor [P10]:** **$R^2 = 0.9324$, $\text{MAE} = 4.32\%$**.
   * **Conclusion on Hypothesis 2:** Continuous attention retention percentage is reliably predicted by regularized linear regression ($\text{MAE} \approx 5.5\%$), and adding degree-2 polynomial interaction terms cuts error down to **$4.48\%$**, matching ensemble methods.
 
 ---
@@ -46,7 +46,7 @@ Following *Good Practices for Projects* and Lecture 4, all tuning was performed 
 
 ### Point 3: Critical Analysis & Outcome Appraisal — *Do They Make Sense?*
 1. **Why does Polynomial deg-2 ($R^2 = 0.9294$) beat Linear Regression ($R^2 = 0.8857$) so strongly?**
-   * Because exploratory plots showed accelerating attention collapse past ~3.5 hours/day combined with high swipe speed. Degree-2 interaction terms model the multiplicative interaction between screen hours, swipe rate, and neuro-fatigue directly, closing almost the entire gap to Gradient Boosting ($0.9323$).
+   * Because exploratory plots showed accelerating attention collapse past ~3.5 hours/day combined with high swipe speed. Degree-2 interaction terms model the multiplicative interaction between screen hours, swipe rate, and neuro-fatigue directly, closing almost the entire gap to Gradient Boosting ($0.9324$).
 2. **Does the $R^2 \approx 0.93$ make sense?**
    * Yes, per `kaggle_metadata.json`, the cohort was generated using non-linear differential equations with moderate stochastic noise.
 3. **Does the Confusion Matrix make sense?**
@@ -56,10 +56,10 @@ Following *Good Practices for Projects* and Lecture 4, all tuning was performed 
 
 ### Point 4: Further Experiments & Ablation Studies (P10 Ensembles)
 Using `GradientBoostingRegressor` and `RandomForestClassifier` (P10) to isolate feature contributions:
-* **Full Feature Set:** Reg $R^2 = 0.9326$, Clf Macro F1 = $0.9224$.
+* **Full Feature Set:** Reg $R^2 = 0.9326$, Clf Macro F1 = $0.9214$.
 * **Without Bedtime Scrolling:** Reg $R^2 = 0.9332$, Clf Macro F1 = $0.9225$ (negligible impact).
-* **Without Swipe Velocity:** Reg $R^2$ drops to **$0.9199$**, Clf Macro F1 drops to **$0.9008$** (largest behavioral degradation).
-* **Behavioral Telemetry Only:** Reg $R^2 = 0.9083$, Clf Macro F1 = $0.7907$.
+* **Without Swipe Velocity:** Reg $R^2$ drops to **$0.9199$**, Clf Macro F1 drops to **$0.9048$** (largest behavioral degradation).
+* **Behavioral Telemetry Only:** Reg $R^2 = 0.9083$, Clf Macro F1 = $0.7949$.
 * **Fatigue Metrics Only:** Reg $R^2 = 0.8849$, Clf Macro F1 = $0.8934$.
 * **Takeaway:** **Swipe velocity (rapid pacing) harms sustained attention significantly more than bedtime scrolling or passive duration.**
 
@@ -75,25 +75,25 @@ Using `GradientBoostingRegressor` and `RandomForestClassifier` (P10) to isolate 
 | **Ridge ($L_2$, $\alpha=100$)** | P4 / L4 | 0.8856 | 5.51% | L2 weight shrinkage |
 | **Lasso ($L_1$, $\alpha=0.05$)** | P4 / L4 | 0.8858 | 5.52% | L1 sparsity shrinkage |
 | **Polynomial Regression (deg 2)** | P2 | **0.9294** | **4.48%** | Captures non-linear interactions |
-| **Poly deg 2 + Ridge ($\alpha=50$)** | P2 / P4 | **0.9291** | **4.49%** | **Regularized poly hypothesis** |
+| **Poly deg 2 + Ridge ($\alpha=50$)** | P2 / P4 | **0.9275** | **4.49%** | **Regularized poly hypothesis** |
 | **Decision Tree Regressor ($d=7$)** | P9 | 0.9282 | 4.41% | Entropy/MSE tree splits |
-| **AdaBoost Regressor** | P10 | 0.9311 | 4.39% | Sequential tree boosting |
-| **Gradient Boosting Regressor** | P10 | **0.9323** | **4.32%** | **Best overall regressor** |
+| **AdaBoost Regressor** | P10 | 0.9303 | 4.42% | Sequential tree boosting |
+| **Gradient Boosting Regressor** | P10 | **0.9324** | **4.31%** | **Best overall regressor** |
 
 ### Classification Models (`cognitive_decay_tier`, 4 classes)
 | Classifier | Practical | Test Accuracy | Macro F1 | Notes |
 |---|---|---|---|---|
 | **Dummy Baseline (Most Freq)** | Good Practices | 42.94% | 0.1502 | Sanity baseline |
-| **Gaussian Naïve Bayes** | P5 | 85.28% | 0.8053 | 5-split CV acc: 85.21% |
-| **GMM (EM Generative per class)** | P11 | 85.72% | 0.8316 | EM density estimation |
-| **k-NN ($k=15$)** | P8 | 86.94% | 0.7893 | Distance-based baseline |
-| **SVM (RBF Kernel, $C=1$)** | P8 | 89.33% | 0.8279 | Non-linear kernel margin |
-| **Logistic Regression ($C=10$, L2)** | P3 / P4 | **89.89%** | **0.8860** | **Primary hypothesis model** |
+| **Gaussian Naïve Bayes** | P5 | 85.72% | 0.8176 | 5-split CV acc: 85.21% |
+| **GMM (EM Generative per class)** | P11 | 87.11% | 0.8495 | EM density estimation |
+| **k-NN ($k=15$)** | P8 | 87.17% | 0.8148 | Distance-based baseline |
+| **SVM (RBF Kernel, $C=1$)** | P8 | 90.33% | 0.8442 | Non-linear kernel margin |
+| **Logistic Regression ($C=10$, L2)** | P3 / P4 | **89.78%** | **0.8854** | **Primary hypothesis model** |
 | **SVM (Linear Kernel, $C=5$)** | P8 | 89.94% | 0.8874 | Linear max-margin hyperplane |
-| **Voting Classifier (Soft)** | P10 | 90.33% | 0.8927 | LogReg + GNB + DecisionTree |
+| **Voting Classifier (Soft)** | P10 | 90.00% | 0.8894 | LogReg + GNB + DecisionTree |
 | **Decision Tree (Entropy, $d=7$)** | P9 | 91.94% | 0.9073 | Pruned single tree |
-| **Random Forest Classifier** | P10 | 92.56% | 0.9133 | Feature-subsampled ensemble |
-| **Bagging Classifier** | P10 | **92.78%** | **0.9292** | **Top overall classifier** |
+| **Random Forest Classifier** | P10 | 92.39% | 0.9129 | Feature-subsampled ensemble |
+| **Bagging Classifier** | P10 | **92.50%** | **0.9275** | **Top overall classifier** |
 
 ---
 

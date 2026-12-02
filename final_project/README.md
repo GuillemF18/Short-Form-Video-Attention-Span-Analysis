@@ -32,6 +32,6 @@ final_project/
 ---
 
 ## Key Verified Results
-1. **Regression (`attention_retention_pct` %):** Dummy ($R^2 = 0.00$, MAE = 16.81%), Ridge/Lasso ($R^2 = 0.8858$, MAE = 5.52%), **Poly deg 2 + Ridge** ($R^2 = 0.9291$, MAE = 4.49%), **Gradient Boosting** ($R^2 = 0.9323$, MAE = 4.32%).
-2. **Classification (`cognitive_decay_tier`):** Dummy (42.94%), **Logistic Regression [P3/P4]** (89.89%, Macro F1 = 0.8860), **Bagging Classifier [P10]** (92.78%, Macro F1 = 0.9292), **Random Forest [P10]** (92.56%, 100% precision on Acute Burnout).
+1. **Regression (`attention_retention_pct` %):** Dummy ($R^2 = 0.00$, MAE = 16.81%), Ridge/Lasso ($R^2 = 0.8858$, MAE = 5.52%), **Poly deg 2 + Ridge** ($R^2 = 0.9292$, MAE = 4.49%), **Gradient Boosting** ($R^2 = 0.9324$, MAE = 4.31%).
+2. **Classification (`cognitive_decay_tier`):** Dummy (42.94%), **Logistic Regression [P3/P4]** (89.78%, Macro F1 = 0.8854), **Bagging Classifier [P10]** (92.50%, Macro F1 = 0.9275), **Random Forest [P10]** (92.39%, 100% precision on Acute Burnout).
 3. **Ablation:** Removing swipe velocity drops $R^2$ from 0.9326 to 0.9199, whereas removing bedtime scrolling leaves $R^2$ at 0.9332.

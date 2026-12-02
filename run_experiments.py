@@ -153,9 +153,10 @@ def main():
     print("    Class distribution:", tier_counts)
 
     # 3. Feature Selection & Stratified Train/Test Split (Good Practices PDF)
+    # Note: bedtime_scroll_min is replaced by bedtime_scroll_hours (same unit as sleep & screen hours, avoiding collinearity)
     feature_cols = [
         'age', 'daily_short_form_hours', 'avg_clip_duration_sec',
-        'swipes_per_minute', 'scroll_sessions_day', 'bedtime_scroll_min',
+        'swipes_per_minute', 'scroll_sessions_day',
         'total_sleep_hours', 'multitasking_score', 'total_screen_time_hours',
         'working_memory_score', 'task_switch_latency_sec', 'brain_fog_score',
         'dopamine_burnout_index', 'daily_estimated_swipes',

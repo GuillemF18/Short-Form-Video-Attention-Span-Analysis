@@ -72,22 +72,22 @@ ML_PROJECT/
 * **Dummy Baseline (Mean):** $R^2 = -0.0000$, $\text{MAE} = 16.81\%$
 * **Linear OLS [P1/P2]:** $R^2 = 0.8857$, $\text{MAE} = 5.52\%$
 * **Ridge ($L_2$, $\alpha=100$) / Lasso ($L_1$, $\alpha=0.05$) [P4]:** $R^2 = 0.8856 / 0.8858$, $\text{MAE} = 5.51\% / 5.52\%$
-* **Polynomial deg 2 + Ridge ($\alpha=50$) [P2/P4]:** $\mathbf{R^2 = 0.9291}$, $\mathbf{\text{MAE} = 4.49\%}$
+* **Polynomial deg 2 + Ridge ($\alpha=50$) [P2/P4]:** $\mathbf{R^2 = 0.9292}$, $\mathbf{\text{MAE} = 4.49\%}$
 * **Decision Tree Reg ($d=7$) [P9]:** $R^2 = 0.9282$, $\text{MAE} = 4.41\%$
-* **AdaBoost Regressor [P10]:** $R^2 = 0.9311$, $\text{MAE} = 4.39\%$
-* **Gradient Boosting Regressor [P10]:** $\mathbf{R^2 = 0.9323}$, $\mathbf{\text{MAE} = 4.32\%}$
+* **AdaBoost Regressor [P10]:** $R^2 = 0.9303$, $\text{MAE} = 4.39\%$
+* **Gradient Boosting Regressor [P10]:** $\mathbf{R^2 = 0.9324}$, $\mathbf{\text{MAE} = 4.32\%}$
 
 ### 2. Multi-Class Classification (`cognitive_decay_tier`)
 * **Dummy Baseline (Most Freq):** Acc = 42.94%, Macro F1 = 0.1502
-* **Gaussian Naïve Bayes [P5]:** Acc = 85.28%, Macro F1 = 0.8053
-* **GMM (EM Generative) [P11]:** Acc = 85.72%, Macro F1 = 0.8316
-* **k-NN ($k=15$) [P8]:** Acc = 86.94%, Macro F1 = 0.7893
-* **SVM RBF / Linear [P8]:** Acc = 89.33% / 89.94%, Macro F1 = 0.8279 / 0.8874
-* **Logistic Regression ($C=10$, L2) [P3/P4]:** **Acc = 89.89%, Macro F1 = 0.8860** *(Hypothesis 1 Confirmed)*
-* **Voting Classifier (Soft) [P10]:** Acc = 90.33%, Macro F1 = 0.8927
+* **Gaussian Naïve Bayes [P5]:** Acc = 85.72%, Macro F1 = 0.8176
+* **GMM (EM Generative) [P11]:** Acc = 87.11%, Macro F1 = 0.8495
+* **k-NN ($k=15$) [P8]:** Acc = 87.17%, Macro F1 = 0.8148
+* **SVM RBF / Linear [P8]:** Acc = 90.33% / 89.94%, Macro F1 = 0.8442 / 0.8874
+* **Logistic Regression ($C=10$, L2) [P3/P4]:** **Acc = 89.78%, Macro F1 = 0.8854** *(Hypothesis 1 Confirmed)*
+* **Voting Classifier (Soft) [P10]:** Acc = 90.00%, Macro F1 = 0.8894
 * **Decision Tree ($d=7$) [P9]:** Acc = 91.94%, Macro F1 = 0.9073
-* **Random Forest Classifier [P10]:** Acc = 92.56%, Macro F1 = 0.9133
-* **Bagging Classifier [P10]:** **Acc = 92.78%, Macro F1 = 0.9292** *(Best classifier)*
+* **Random Forest Classifier [P10]:** Acc = 92.39%, Macro F1 = 0.9129
+* **Bagging Classifier [P10]:** **Acc = 92.50%, Macro F1 = 0.9275** *(Best classifier)*
 
 ### 3. Quick-Start Reproduction
 ```bash
