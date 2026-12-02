@@ -1,0 +1,228 @@
+{
+  "metadata": {
+    "random_seed": 42,
+    "n_records": 9000,
+    "n_features": 21,
+    "train_size": 7200,
+    "test_size": 1800,
+    "continuous_target": "attention_retention_pct (%)",
+    "classification_target": "cognitive_decay_tier (4 classes)"
+  },
+  "regression_benchmarks": {
+    "Dummy Baseline (Mean)": {
+      "Test R2": -0.0,
+      "Test MAE (%)": 16.81
+    },
+    "Linear Regression (OLS) [P1/P2]": {
+      "Test R2": 0.8857,
+      "Test MAE (%)": 5.52
+    },
+    "Polynomial Regression (deg 2) [P2]": {
+      "Test R2": 0.9294,
+      "Test MAE (%)": 4.48
+    },
+    "Ridge L2 (alpha=100.0) [P4]": {
+      "Test R2": 0.8856,
+      "Test MAE (%)": 5.51
+    },
+    "Poly deg 2 + Ridge (a=50.0) [P2/P4]": {
+      "Test R2": 0.9291,
+      "Test MAE (%)": 4.49
+    },
+    "Lasso L1 (alpha=0.05) [P4]": {
+      "Test R2": 0.8858,
+      "Test MAE (%)": 5.52
+    },
+    "Decision Tree Reg (d=7) [P9]": {
+      "Test R2": 0.9282,
+      "Test MAE (%)": 4.41
+    },
+    "AdaBoost Regressor [P10]": {
+      "Test R2": 0.9311,
+      "Test MAE (%)": 4.39
+    },
+    "Gradient Boosting Reg [P10]": {
+      "Test R2": 0.9323,
+      "Test MAE (%)": 4.32
+    }
+  },
+  "classification_benchmarks": {
+    "Dummy Baseline (Most Freq)": {
+      "Accuracy": 0.4294,
+      "Macro F1": 0.1502
+    },
+    "Logistic Regression (C=10.0) [P3/P4]": {
+      "Accuracy": 0.8989,
+      "Macro F1": 0.886
+    },
+    "Gaussian Naive Bayes [P5]": {
+      "Accuracy": 0.8528,
+      "Macro F1": 0.8053,
+      "CV Mean Acc": 0.8521
+    },
+    "k-NN (k=15) [P8]": {
+      "Accuracy": 0.8694,
+      "Macro F1": 0.7893
+    },
+    "SVM Linear (C=5.0) [P8]": {
+      "Accuracy": 0.8994,
+      "Macro F1": 0.8874
+    },
+    "SVM RBF (C=1.0) [P8]": {
+      "Accuracy": 0.8933,
+      "Macro F1": 0.8279
+    },
+    "Decision Tree (d=7) [P9]": {
+      "Accuracy": 0.9194,
+      "Macro F1": 0.9073
+    },
+    "Voting Classifier (Soft) [P10]": {
+      "Accuracy": 0.9033,
+      "Macro F1": 0.8927
+    },
+    "Bagging Classifier [P10]": {
+      "Accuracy": 0.9278,
+      "Macro F1": 0.9292
+    },
+    "Random Forest Classifier [P10]": {
+      "Accuracy": 0.9256,
+      "Macro F1": 0.9133
+    },
+    "GMM (EM Generative) [P11]": {
+      "Accuracy": 0.8572,
+      "Macro F1": 0.8316
+    }
+  },
+  "confusion_matrices": {
+    "Logistic Regression [P3/P4]": [
+      [
+        717,
+        56,
+        0,
+        0
+      ],
+      [
+        51,
+        651,
+        33,
+        0
+      ],
+      [
+        0,
+        37,
+        233,
+        1
+      ],
+      [
+        0,
+        0,
+        4,
+        17
+      ]
+    ],
+    "Decision Tree [P9]": [
+      [
+        740,
+        33,
+        0,
+        0
+      ],
+      [
+        50,
+        655,
+        30,
+        0
+      ],
+      [
+        0,
+        27,
+        239,
+        5
+      ],
+      [
+        0,
+        0,
+        0,
+        21
+      ]
+    ],
+    "Random Forest Classifier [P10]": [
+      [
+        747,
+        26,
+        0,
+        0
+      ],
+      [
+        53,
+        659,
+        23,
+        0
+      ],
+      [
+        0,
+        28,
+        243,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        17
+      ]
+    ]
+  },
+  "ablation_study": {
+    "Full Feature Set": {
+      "Regression R2": 0.9326,
+      "Classification Macro F1": 0.9224
+    },
+    "Behavioral Metrics Only": {
+      "Regression R2": 0.9083,
+      "Classification Macro F1": 0.7907
+    },
+    "Fatigue Metrics Only": {
+      "Regression R2": 0.8849,
+      "Classification Macro F1": 0.8934
+    },
+    "Without Bedtime Scrolling": {
+      "Regression R2": 0.9332,
+      "Classification Macro F1": 0.9225
+    },
+    "Without Swipe Velocity": {
+      "Regression R2": 0.9199,
+      "Classification Macro F1": 0.9008
+    }
+  },
+  "feature_importance_top7": [
+    [
+      "dopamine_burnout_index",
+      0.2635
+    ],
+    [
+      "daily_estimated_swipes",
+      0.1977
+    ],
+    [
+      "task_switch_latency_sec",
+      0.1376
+    ],
+    [
+      "daily_short_form_hours",
+      0.0791
+    ],
+    [
+      "brain_fog_score",
+      0.0595
+    ],
+    [
+      "working_memory_score",
+      0.0373
+    ],
+    [
+      "short_form_ratio",
+      0.0368
+    ]
+  ]
+}

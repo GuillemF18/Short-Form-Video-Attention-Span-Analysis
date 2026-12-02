@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Short-Form Media Habits & Cognitive Performance | ML Final Presentation</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .slide {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+    .slide.active {
+      display: block;
+      opacity: 1;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(79, 70, 229, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col justify-between">
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 font-bold text-lg">
+          ML
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">Short-Form Media & Cognitive Performance</h1>
+          <p class="text-xs text-slate-500 font-medium">UAB Fundamentals of ML • Supervised Learning & Provenance Analysis</p>
+        </div>
+      </div>
+
+      <!-- Navigation & Controls -->
+      <div class="flex items-center space-x-2 sm:space-x-4">
+        <div class="hidden md:flex items-center bg-slate-100 rounded-lg p-1 text-xs font-semibold text-slate-600">
+          <button id="viewSlideBtn" onclick="setViewMode('slides')" class="px-3 py-1.5 rounded-md bg-white text-brand-700 shadow-xs transition">Slide Deck</button>
+          <button id="viewDashBtn" onclick="setViewMode('dashboard')" class="px-3 py-1.5 rounded-md hover:text-slate-900 transition">Continuous Report</button>
+        </div>
+        <button onclick="toggleSpeakerNotes()" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-4 h-4 mr-1.5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span id="speakerNotesBtnText">Speaker Notes</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN PRESENTATION CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- SLIDE DECK VIEW -->
+    <div id="slidesContainer" class="w-full">
+
+      <!-- SLIDE 1: Title & Executive Overview -->
+      <section class="slide active" data-slide="1">
+        <div class="bg-gradient-to-br from-white via-slate-50 to-indigo-50/50 rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-xl shadow-slate-200/50 relative overflow-hidden">
+          <div class="absolute -right-20 -top-20 w-80 h-80 bg-brand-100/50 rounded-full blur-3xl pointer-events-none"></div>
+          
+          <div class="max-w-3xl">
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Short-Form Media Habits & <br>
+              <span class="bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">Cognitive Performance Decay</span>
+            </h2>
+            <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+              A course project applying strictly the supervised & generative models from Practicals P1–P11 (Linear & Polynomial Regression, Normalization, Logistic Regression, Ridge/Lasso Regularization, Naïve Bayes, k-NN, SVMs, Decision Trees, Voting/Bagging/Random Forest/Boosting ensembles, and GMM/EM) plus <em>Good Practices</em> to evaluate attention retention (%) and cognitive fatigue tiers.
+            </p>
+
+            <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <div class="text-2xl font-bold text-brand-600">9,000</div>
+                <div class="text-xs text-slate-500 font-medium">Cohort Records</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <div class="text-2xl font-bold text-emerald-600">0.9291</div>
+                <div class="text-xs text-slate-500 font-medium">Poly+Ridge R² (P2/P4)</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <div class="text-2xl font-bold text-indigo-600">92.78%</div>
+                <div class="text-xs text-slate-500 font-medium">Bagging Acc. (P10)</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <div class="text-2xl font-bold text-rose-600">89.89%</div>
+                <div class="text-xs text-slate-500 font-medium">LogReg Acc. (P3/P4)</div>
+              </div>
+            </div>
+
+            <!-- Project Participants / Authors -->
+            <div class="mt-8 pt-6 border-t border-slate-200/80">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span>Project Team & Authors</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Participant 1 -->
+                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-bold text-sm text-slate-900">Abril</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
+                    <svg class="w-3 h-3 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    Faltan nombres y apellidos (en edición)
+                  </span>
+                </div>
+                <!-- Participant 2: Guillem Fernández Romans -->
+                <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-bold text-sm text-slate-900">Guillem Fernández Romans</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200 font-mono">
+                    NIU: 1794663
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metadata Row (Professors removed) -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-6 text-xs text-slate-500">
+              <div><strong>Evaluation:</strong> Fundamentals of ML</div>
+              <div><strong>Dataset:</strong> Kaggle (9,000 records)</div>
+              <div><strong>Models:</strong> Dummy, OLS, Poly+Ridge/Lasso, LogReg, NB, k-NN, SVC, Trees, Ensembles, GMM</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Research Questions & Dataset Provenance -->
+      <section class="slide" data-slide="2">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Provenance & Research Scope</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Dataset Provenance & Research Scope</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left: Dataset Provenance -->
+            <div class="space-y-4">
+              <div class="p-6 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+                <div class="flex items-center space-x-2 text-emerald-800 font-bold text-sm mb-2">
+                  <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                  <span>Data Provenance & Modeling Logic</span>
+                </div>
+                <p class="text-sm text-emerald-950 leading-relaxed">
+                  <strong>Metadata Verification (kaggle_metadata.json):</strong> The dataset contains 9,000 records <em>synthesized through non-linear differential equations</em> calibrated on Continuous Performance Attention benchmarks (SART: normative 90–180s focus span decaying to &lt;15s) and prefrontal sleep loss dynamics.
+                </p>
+                <div class="mt-3 p-3 bg-white/80 rounded-xl text-xs text-emerald-900 font-medium border border-emerald-200">
+                  ⚠️ <strong>Scientific Boundary:</strong> All conclusions strictly describe the theoretical dynamics of this calibrated simulation, rather than living clinical human subjects.
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+                <div class="font-bold text-slate-900 text-sm">Key Variables Studied:</div>
+                <p>• <strong>Behavioral:</strong> Daily Short-Form Hours (0.3h–10.5h), Swipes/min (1.3–20), Bedtime Scrolling (0–180 min).</p>
+                <p>• <strong>Biophysical & Fatigue:</strong> Nightly Sleep Hours, Multitasking Score, Brain Fog, Dopamine Burnout Index.</p>
+                <p>• <strong>Targets:</strong> Continuous Attention Retention (%) & 4-tier Cognitive Decay severity classification.</p>
+              </div>
+            </div>
+
+            <!-- Official Proposal Hypotheses -->
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-indigo-50/90 border border-indigo-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5 mb-1.5">
+                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  Official Project Proposal Hypothesis
+                </span>
+                <blockquote class="text-xs text-indigo-950 font-medium italic leading-relaxed">
+                  "The aim would be to investigate the relationship between daily short-form media habits (such as screen time, swipe frequency, and bedtime scrolling) and human cognitive performance. We hypothesize that usage patterns, combined with neuro-fatigue indicators, can accurately classify an individual’s cognitive decay severity tier using supervised learning models such as Logistic Regression. Furthermore, we will evaluate whether continuous attention retention percentage can be reliably predicted via regularized linear and polynomial regression."
+                </blockquote>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start space-x-3">
+                <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">H1</span>
+                <div>
+                  <h4 class="font-bold text-xs text-slate-900">Severity Tier Classification (Logistic Regression - P3/P4)</h4>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Usage patterns + neuro-fatigue indicators classify participants into 4 cognitive tiers (89.89% accuracy, 0.8860 Macro F1 vs 42.9% Dummy).</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start space-x-3">
+                <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">H2</span>
+                <div>
+                  <h4 class="font-bold text-xs text-slate-900">Continuous Attention Retention % (Regularized OLS & Poly - P2/P4)</h4>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Linear Ridge/Lasso reaches R² = 0.8858 (MAE 5.52%), and Poly deg-2 + Ridge jumps to R² = 0.9291 (MAE 4.49%).</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start space-x-3">
+                <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">H3</span>
+                <div>
+                  <h4 class="font-bold text-xs text-slate-900">Ablation: Pacing Velocity Dominance (P10)</h4>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Swiping frequency (swipes/min) is fundamentally more disruptive to cognitive stamina than passive watch duration.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Exploratory Data Analysis & Distributions -->
+      <section class="slide" data-slide="3">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 3: Explore</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Exploratory Data Analysis & Target Distributions</h2>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Retention Range: 5.3% – 100.0%</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">Mean: 56.6%</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left: Key findings cards -->
+            <div class="space-y-4">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <h4 class="font-bold text-sm text-slate-900">4-Tier Cognitive Triage Distribution</h4>
+                <div class="mt-3 space-y-2 text-xs">
+                  <div class="flex justify-between items-center">
+                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 mr-2"></span>Normal / Intact Focus</span>
+                    <span class="font-bold">3,863 (42.9%)</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-2"></span>Mild Attentional Strain</span>
+                    <span class="font-bold">3,677 (40.9%)</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-orange-500 mr-2"></span>Severe Focus Fragmentation</span>
+                    <span class="font-bold">1,355 (15.1%)</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-rose-500 mr-2"></span>Acute Executive Burnout</span>
+                    <span class="font-bold text-rose-600">105 (1.2%)</span>
+                  </div>
+                </div>
+                <p class="mt-3 text-xs text-slate-500">Notice the heavy class imbalance on the acute tier, necessitating stratified k-fold and macro F1 optimization.</p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-xs space-y-2">
+                <h4 class="font-bold text-indigo-900 text-sm">Platform Invariance & Outliers Policy</h4>
+                <p class="text-indigo-800 leading-relaxed">
+                  Mean retention is virtually identical across TikTok (52.1%), Instagram Reels (52.4%), YouTube Shorts (52.7%), and Snapchat (52.0%). Following <em>Good Practices</em>, heavy-usage outliers are kept intentionally, motivating <strong>MAE</strong> alongside R².
+                </p>
+                <div class="font-semibold text-brand-700">👉 Cognitive decay is driven by interaction pacing, not platform brand.</div>
+              </div>
+            </div>
+
+            <!-- Right 2 cols: Graphic Showcase -->
+            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                <div class="text-xs font-bold text-slate-700 mb-2">Attention Retention (%) vs Short-Form Hours</div>
+                <img src="assets/fig5_attention_decay_curve.png" alt="Attention Decay" class="w-full rounded-xl border border-slate-200 object-cover shadow-xs">
+              </div>
+              <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                <div class="text-xs font-bold text-slate-700 mb-2">Correlation Matrix Heatmap</div>
+                <img src="assets/fig4_correlation_matrix.png" alt="Correlation Heatmap" class="w-full rounded-xl border border-slate-200 object-cover shadow-xs">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Supervised Regression Benchmark -->
+      <section class="slide" data-slide="4">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 4: Model (Continuous Regression)</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Attention Retention (%) Regression</h2>
+            </div>
+            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Target: attention_retention_pct (5.3% – 100.0%)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Chart Col -->
+            <div class="lg:col-span-7 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+              <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center justify-between">
+                <span>Model Benchmark: Test R² & MAE (Error)</span>
+                <span class="text-xs font-normal text-slate-500">N = 1,800 test set (Dummy MAE = 16.81%)</span>
+              </h3>
+              <div class="h-64 sm:h-72">
+                <canvas id="regBenchmarkChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Table & Key Metrics Col -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
+                    <tr>
+                      <th class="p-2.5 rounded-l-lg">Algorithm (P1–P10)</th>
+                      <th class="p-2.5">Test R²</th>
+                      <th class="p-2.5 rounded-r-lg">MAE (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-600">
+                    <tr><td class="p-2 font-medium">Dummy Baseline (Mean)</td><td class="p-2">-0.0000</td><td class="p-2">16.81%</td></tr>
+                    <tr><td class="p-2 font-medium">Linear OLS [P1/P2] & Ridge/Lasso [P4]</td><td class="p-2">0.8858</td><td class="p-2">5.52%</td></tr>
+                    <tr><td class="p-2 font-medium text-emerald-700">Poly deg 2 + Ridge (α=50) [P2/P4]</td><td class="p-2 font-semibold text-emerald-600">0.9291</td><td class="p-2 font-semibold text-emerald-600">4.49%</td></tr>
+                    <tr><td class="p-2 font-medium">Decision Tree Reg (d=7) [P9]</td><td class="p-2">0.9282</td><td class="p-2">4.41%</td></tr>
+                    <tr><td class="p-2 font-medium">AdaBoost Regressor [P10]</td><td class="p-2">0.9311</td><td class="p-2">4.39%</td></tr>
+                    <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2 rounded-l-lg">Gradient Boosting Reg [P10]</td><td class="p-2 text-brand-600">0.9323</td><td class="p-2 rounded-r-lg">4.32%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+                <div class="font-bold text-slate-900">Key Curricular Takeaways (Good Practices):</div>
+                <p>• <strong>Hypothesis 2 Validated:</strong> Regularized Poly deg-2 + Ridge (tuned via 5-fold CV on Train) boosts R² from 0.8857 to <strong>0.9291</strong> (MAE 4.49%).</p>
+                <p>• <strong>Boosting Peak:</strong> Gradient Boosting [P10] reaches R² = 0.9323 (MAE 4.32%), beating the Dummy baseline (16.81%) by nearly 4×.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Supervised Classification Benchmark -->
+      <section class="slide" data-slide="5">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 4: Model (Multi-Class Classification)</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cognitive Decay Severity Tier Classification</h2>
+            </div>
+            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Target: cognitive_decay_tier (4 Ordinal Classes)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Chart Col -->
+            <div class="lg:col-span-7 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+              <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center justify-between">
+                <span>Classification Benchmark: Accuracy vs Macro F1</span>
+                <span class="text-xs font-normal text-slate-500">Evaluated on test set</span>
+              </h3>
+              <div class="h-64 sm:h-72">
+                <canvas id="clfBenchmarkChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Confusion Matrix & Stats Col -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider mb-2">Random Forest Test Confusion Matrix</h4>
+                <div class="grid grid-cols-5 gap-1 text-[11px] text-center font-mono">
+                  <div class="p-1 font-sans text-slate-400 font-bold text-[10px]">T \ P</div>
+                  <div class="p-1 font-bold text-slate-600">Norm</div>
+                  <div class="p-1 font-bold text-slate-600">Mild</div>
+                  <div class="p-1 font-bold text-slate-600">Sev</div>
+                  <div class="p-1 font-bold text-slate-600">Acu</div>
+
+                  <div class="p-1 font-bold text-slate-600 text-left font-sans">Norm</div>
+                  <div class="p-1.5 bg-emerald-100 text-emerald-900 font-bold rounded">747</div>
+                  <div class="p-1.5 bg-slate-100 text-slate-600 rounded">26</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+
+                  <div class="p-1 font-bold text-slate-600 text-left font-sans">Mild</div>
+                  <div class="p-1.5 bg-slate-100 text-slate-600 rounded">53</div>
+                  <div class="p-1.5 bg-emerald-100 text-emerald-900 font-bold rounded">659</div>
+                  <div class="p-1.5 bg-slate-100 text-slate-600 rounded">23</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+
+                  <div class="p-1 font-bold text-slate-600 text-left font-sans">Sev</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+                  <div class="p-1.5 bg-slate-100 text-slate-600 rounded">28</div>
+                  <div class="p-1.5 bg-emerald-100 text-emerald-900 font-bold rounded">243</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+
+                  <div class="p-1 font-bold text-slate-600 text-left font-sans">Acu</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+                  <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
+                  <div class="p-1.5 bg-slate-100 text-slate-600 rounded">4</div>
+                  <div class="p-1.5 bg-rose-200 text-rose-950 font-bold rounded">17</div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                <div class="font-bold text-slate-900">Hypothesis 1 & Triage Efficacy:</div>
+                <p>• <strong>Logistic Regression (P3/P4):</strong> 89.89% acc, 0.8860 Macro F1 (vs 42.94% Dummy baseline). Bagging [P10] peaks at <strong>92.78%</strong>.</p>
+                <p>• <strong>100% Precision on Acute Burnout:</strong> Zero false positives on Acute Burnout (17/21 detected), and <strong>0 healthy users</strong> misclassified as severe.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Feature Importance & Ablation Studies -->
+      <section class="slide" data-slide="6">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 5: iNterpret ("What-If" Analysis)</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Feature Importance & Ablation Experiments</h2>
+            </div>
+            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+              Evaluates Curricular "What-If" Studies
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Feature Importance -->
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+              <h3 class="text-sm font-bold text-slate-800 mb-2">Random Forest Feature Importance (Top Features)</h3>
+              <p class="text-xs text-slate-500 mb-4">Relative Gini impurity reduction</p>
+              <div class="h-60 sm:h-64">
+                <canvas id="featImpChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Ablation Studies -->
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+              <h3 class="text-sm font-bold text-slate-800 mb-2">Ablation Studies: Degradation Across Subsets</h3>
+              <p class="text-xs text-slate-500 mb-4">Regression R² vs Classification Macro F1</p>
+              <div class="h-60 sm:h-64">
+                <canvas id="ablationChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom takeaway row -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-white border border-slate-200">
+              <span class="font-bold text-brand-600">1. Pacing Velocity Dominance:</span>
+              <p class="text-slate-600 mt-1">Ablating <code>swipes_per_minute</code> drops regression R² from 0.9326 to 0.9199, while ablating bedtime scrolling leaves it at 0.9332. <strong>Fast swiping harms focus faster than passive duration.</strong></p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-slate-200">
+              <span class="font-bold text-emerald-600">2. Passive Telemetry Efficacy:</span>
+              <p class="text-slate-600 mt-1">Device telemetry alone predicts continuous attention retention (%) with <strong>R² = 0.9083</strong> without requiring neuro-psychological survey inputs.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-slate-200">
+              <span class="font-bold text-purple-600">3. Neuro-Fatigue Triage Synergism:</span>
+              <p class="text-slate-600 mt-1">Adding neuro-fatigue indices boosts multi-class macro F1 from <strong>0.7907 to 0.9224</strong> (+13.2% gain).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: Live Interactive Risk Simulator -->
+      <section class="slide" data-slide="7">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Live Inference Application</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Cognitive Decay & Focus Simulator</h2>
+            </div>
+            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Real-time In-Browser Model Inference
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Controls Col -->
+            <div class="lg:col-span-7 space-y-5 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+              <h3 class="text-sm font-bold text-slate-800">Adjust Behavioral & Sleep Habits</h3>
+
+              <!-- Slider 1 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Daily Short-Form Consumption</span>
+                  <span id="valDailyHours" class="text-brand-600 font-bold">3.5 hrs/day</span>
+                </div>
+                <input id="inDailyHours" type="range" min="0.3" max="10.0" step="0.1" value="3.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>20 min</span><span>5 hrs</span><span>10 hrs</span></div>
+              </div>
+
+              <!-- Slider 2 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Swipe Velocity (Videos browsed per minute)</span>
+                  <span id="valSwipes" class="text-brand-600 font-bold">6.0 swipes/min</span>
+                </div>
+                <input id="inSwipes" type="range" min="1.5" max="18.0" step="0.5" value="6.0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>Deep dwell (2/min)</span><span>Normal (6/min)</span><span>Skim-addict (18/min)</span></div>
+              </div>
+
+              <!-- Slider 3 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Bedtime Scrolling (Within 60 min of sleep)</span>
+                  <span id="valBedtime" class="text-brand-600 font-bold">60 min</span>
+                </div>
+                <input id="inBedtime" type="range" min="0" max="150" step="5" value="60" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>0 min</span><span>60 min</span><span>150 min</span></div>
+              </div>
+
+              <!-- Slider 4 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Nightly Sleep Duration</span>
+                  <span id="valSleep" class="text-brand-600 font-bold">7.0 hrs</span>
+                </div>
+                <input id="inSleep" type="range" min="4.0" max="9.5" step="0.5" value="7.0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>4 hrs (Severe debt)</span><span>7.5 hrs (Target)</span><span>9.5 hrs</span></div>
+              </div>
+
+              <!-- Slider 5 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Multitasking / Second-Screening Score</span>
+                  <span id="valMultitask" class="text-brand-600 font-bold">3.5 / 10</span>
+                </div>
+                <input id="inMultitask" type="range" min="1.0" max="10.0" step="0.5" value="3.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>1 (Single task)</span><span>5 (Frequent)</span><span>10 (Constant)</span></div>
+              </div>
+            </div>
+
+            <!-- Real-Time Output Card -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-2xl shadow-lg border border-slate-800">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-indigo-400">Live Model Prediction</span>
+                
+                <div class="mt-3">
+                  <div class="text-xs text-slate-300">Predicted Sustained Attention Span</div>
+                  <div class="flex items-baseline space-x-2 mt-1">
+                    <span id="outAttentionSpan" class="text-4xl font-extrabold text-white">82.4</span>
+                    <span class="text-slate-400 text-sm font-semibold">seconds</span>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <div class="flex justify-between text-xs text-slate-300 mb-1">
+                    <span>Baseline Retention</span>
+                    <span id="outRetentionPct" class="font-bold text-emerald-400">54.9%</span>
+                  </div>
+                  <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                    <div id="retentionBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 55%;"></div>
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-800">
+                  <div class="text-xs text-slate-300 mb-2">Classified Cognitive Severity Tier</div>
+                  <div id="outTierBadge" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    Mild Attentional Strain
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommendation card -->
+              <div id="recommendationBox" class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs text-xs space-y-1">
+                <div class="font-bold text-slate-800 flex items-center">
+                  <svg class="w-4 h-4 text-brand-600 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>Model Actionable Feedback</span>
+                </div>
+                <p id="recommendationText" class="text-slate-600 leading-relaxed">
+                  Your bedtime scrolling and swipe velocity are within moderate strain limits. Reducing bedtime scrolling by 30 minutes can restore approximately 12.5 seconds of sustained attention.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: Interactive Cohort Data Explorer -->
+      <section class="slide" data-slide="8">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Cohort Audit</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Cohort Data Explorer</h2>
+            </div>
+            
+            <!-- Filters -->
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="tableSearch" type="text" placeholder="Search ID or Age..." oninput="filterTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <select id="platformFilter" onchange="filterTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="ALL">All Platforms</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Instagram Reels">Instagram Reels</option>
+                <option value="YouTube Shorts">YouTube Shorts</option>
+                <option value="Snapchat Spotlight">Snapchat Spotlight</option>
+              </select>
+              <select id="tierFilter" onchange="filterTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="ALL">All Tiers</option>
+                <option value="Normal / Intact Focus">Normal</option>
+                <option value="Mild Attentional Strain">Mild Strain</option>
+                <option value="Severe Focus Fragmentation">Severe Fragmentation</option>
+                <option value="Acute Brain Rot / Executive Burnout">Acute Burnout</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left" id="cohortTable">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
+                <tr>
+                  <th class="p-3">Participant</th>
+                  <th class="p-3">Age/Gen</th>
+                  <th class="p-3">Platform</th>
+                  <th class="p-3">Daily Hours</th>
+                  <th class="p-3">Swipes/Min</th>
+                  <th class="p-3">Bedtime</th>
+                  <th class="p-3">Sleep</th>
+                  <th class="p-3">Attention</th>
+                  <th class="p-3">Cognitive Tier</th>
+                </tr>
+              </thead>
+              <tbody id="cohortTableBody" class="divide-y divide-slate-100 text-slate-600 font-mono">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-3 text-xs text-slate-400 flex justify-between items-center">
+            <span>Displaying representative cohort sample records with verified ground truth outcomes</span>
+            <span id="tableRecordCount">15 records matching</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: Critical Appraisal, Synthesis & Conclusions -->
+      <section class="slide" data-slide="9">
+        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Synthesis & Defense</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Critical Appraisal & Curricular Synthesis</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">1</div>
+              <h3 class="font-bold text-slate-900 text-sm">Algorithmic Tradeoffs</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Linear models (OLS/Ridge/Lasso, R² = 0.8858; Logistic Regression, 89.89%) validate both hypotheses directly. Polynomial degree-2 + Ridge (R² = 0.9291) and P10 ensembles (Bagging 92.78%, GBR R² = 0.9323) capture non-linear cliff-drops.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">2</div>
+              <h3 class="font-bold text-slate-900 text-sm">Synthetic Data Appraisal</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                As required by the course guidelines, we emphasize that high mathematical goodness-of-fit reflects the determinism of calibrated differential equations. Real-world human subjects exhibit additional confounding variance (stress, nutrition, ADHD).
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">3</div>
+              <h3 class="font-bold text-slate-900 text-sm">Actionable Policy Impact</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Public health policies focusing exclusively on gross screen hours fail to address the core harm. Effective interventions must introduce <strong>algorithmic friction</strong>: capping swipe velocity and enforcing late-night lockout thresholds.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-700 text-white flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h4 class="font-bold text-base">Project Ready for Oral Examination</h4>
+              <p class="text-xs text-indigo-100 mt-0.5">All models, staged milestone archives, and reports submitted and validated.</p>
+            </div>
+            <div class="flex items-center space-x-3 text-xs font-semibold">
+              <button onclick="goToSlide(7)" class="px-4 py-2 rounded-xl bg-white text-brand-700 hover:bg-slate-100 transition shadow-sm">
+                Open Live Simulator
+              </button>
+              <button onclick="goToSlide(4)" class="px-4 py-2 rounded-xl bg-indigo-500/50 hover:bg-indigo-500 text-white transition border border-white/20">
+                View Benchmarks
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- CONTINUOUS REPORT VIEW (ALTERNATIVE VIEW) -->
+    <div id="dashboardContainer" class="hidden space-y-8 w-full">
+      <!-- Continuous scroll duplicates will be populated or toggled via JS -->
+    </div>
+
+    <!-- SPEAKER NOTES DRAWER -->
+    <div id="speakerNotesDrawer" class="hidden mt-6 bg-slate-900 text-slate-100 p-6 rounded-2xl border border-slate-800 shadow-xl transition-all">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-bold text-xs uppercase tracking-wider text-slate-300">Oral Defense Notes (For Current Slide)</span>
+        </div>
+        <button onclick="toggleSpeakerNotes()" class="text-slate-400 hover:text-white text-xs font-semibold">Close Notes [Esc]</button>
+      </div>
+      <div id="speakerNotesContent" class="text-xs text-slate-300 space-y-2 leading-relaxed">
+        <!-- Dynamically updated based on active slide -->
+      </div>
+    </div>
+
+    <!-- SLIDE NAVIGATION CONTROLS -->
+    <div id="slideControls" class="mt-8 flex items-center justify-between border-t border-slate-200/80 pt-6">
+      <button id="prevBtn" onclick="prevSlide()" class="inline-flex items-center px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs disabled:opacity-40 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Previous Slide
+      </button>
+
+      <div class="flex items-center space-x-1.5">
+        <span id="slideIndicator" class="text-xs font-bold text-slate-500">Slide 1 of 9</span>
+        <div class="flex space-x-1 ml-3" id="dotsContainer">
+          <!-- Dots injected by JS -->
+        </div>
+      </div>
+
+      <button id="nextBtn" onclick="nextSlide()" class="inline-flex items-center px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-bold text-white transition shadow-sm shadow-brand-500/20 disabled:opacity-40 disabled:cursor-not-allowed">
+        Next Slide
+        <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-wrap justify-between items-center gap-2">
+      <div>Machine Learning Fundamentals Final Deliverable • Autonomous University of Barcelona (UAB)</div>
+      <div>Interactive Single-File Web App • Fully Reproducible Pipeline</div>
+    </div>
+  </footer>
+
+  <!-- EMBEDDED SAMPLE COHORT DATA -->
+  <script>
+    const sampleCohort = [
+      {"participant_id": "ROT-07941", "age": 24, "gender": "Female", "primary_platform": "TikTok", "daily_short_form_hours": 0.9, "swipes_per_minute": 6.5, "bedtime_scroll_min": 39, "total_sleep_hours": 7.1, "sustained_attention_span_sec": 105.8, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-01163", "age": 23, "gender": "Male", "primary_platform": "Instagram Reels", "daily_short_form_hours": 3.5, "swipes_per_minute": 7.5, "bedtime_scroll_min": 79, "total_sleep_hours": 6.2, "sustained_attention_span_sec": 71.7, "cognitive_decay_tier": "Mild Attentional Strain"},
+      {"participant_id": "ROT-00583", "age": 27, "gender": "Male", "primary_platform": "TikTok", "daily_short_form_hours": 1.0, "swipes_per_minute": 5.7, "bedtime_scroll_min": 24, "total_sleep_hours": 8.5, "sustained_attention_span_sec": 118.3, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-04082", "age": 21, "gender": "Male", "primary_platform": "Instagram Reels", "daily_short_form_hours": 1.2, "swipes_per_minute": 3.6, "bedtime_scroll_min": 57, "total_sleep_hours": 7.7, "sustained_attention_span_sec": 116.1, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-08413", "age": 23, "gender": "Male", "primary_platform": "Snapchat Spotlight", "daily_short_form_hours": 1.8, "swipes_per_minute": 8.6, "bedtime_scroll_min": 38, "total_sleep_hours": 8.3, "sustained_attention_span_sec": 95.9, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-08731", "age": 20, "gender": "Male", "primary_platform": "Instagram Reels", "daily_short_form_hours": 2.2, "swipes_per_minute": 8.3, "bedtime_scroll_min": 34, "total_sleep_hours": 8.2, "sustained_attention_span_sec": 81.3, "cognitive_decay_tier": "Mild Attentional Strain"},
+      {"participant_id": "ROT-05937", "age": 33, "gender": "Female", "primary_platform": "Instagram Reels", "daily_short_form_hours": 3.3, "swipes_per_minute": 5.3, "bedtime_scroll_min": 62, "total_sleep_hours": 6.2, "sustained_attention_span_sec": 104.4, "cognitive_decay_tier": "Mild Attentional Strain"},
+      {"participant_id": "ROT-08284", "age": 23, "gender": "Female", "primary_platform": "Instagram Reels", "daily_short_form_hours": 0.8, "swipes_per_minute": 3.4, "bedtime_scroll_min": 9, "total_sleep_hours": 7.3, "sustained_attention_span_sec": 125.7, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-03707", "age": 35, "gender": "Male", "primary_platform": "YouTube Shorts", "daily_short_form_hours": 5.6, "swipes_per_minute": 4.2, "bedtime_scroll_min": 120, "total_sleep_hours": 5.3, "sustained_attention_span_sec": 67.9, "cognitive_decay_tier": "Mild Attentional Strain"},
+      {"participant_id": "ROT-04072", "age": 32, "gender": "Female", "primary_platform": "YouTube Shorts", "daily_short_form_hours": 2.1, "swipes_per_minute": 2.8, "bedtime_scroll_min": 47, "total_sleep_hours": 6.8, "sustained_attention_span_sec": 121.2, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-03754", "age": 33, "gender": "Male", "primary_platform": "TikTok", "daily_short_form_hours": 3.8, "swipes_per_minute": 4.2, "bedtime_scroll_min": 74, "total_sleep_hours": 7.2, "sustained_attention_span_sec": 102.4, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-05488", "age": 32, "gender": "Female", "primary_platform": "TikTok", "daily_short_form_hours": 4.0, "swipes_per_minute": 6.0, "bedtime_scroll_min": 94, "total_sleep_hours": 6.3, "sustained_attention_span_sec": 75.3, "cognitive_decay_tier": "Mild Attentional Strain"},
+      {"participant_id": "ROT-03654", "age": 20, "gender": "Male", "primary_platform": "TikTok", "daily_short_form_hours": 4.0, "swipes_per_minute": 4.4, "bedtime_scroll_min": 62, "total_sleep_hours": 7.6, "sustained_attention_span_sec": 92.2, "cognitive_decay_tier": "Mild Attentional Strain"},
+      {"participant_id": "ROT-06822", "age": 27, "gender": "Female", "primary_platform": "TikTok", "daily_short_form_hours": 0.9, "swipes_per_minute": 4.3, "bedtime_scroll_min": 16, "total_sleep_hours": 7.2, "sustained_attention_span_sec": 116.7, "cognitive_decay_tier": "Normal / Intact Focus"},
+      {"participant_id": "ROT-07638", "age": 30, "gender": "Male", "primary_platform": "YouTube Shorts", "daily_short_form_hours": 3.0, "swipes_per_minute": 3.1, "bedtime_scroll_min": 68, "total_sleep_hours": 6.9, "sustained_attention_span_sec": 105.3, "cognitive_decay_tier": "Normal / Intact Focus"}
+    ];
+
+    // Speaker notes map (Student presentation voice)
+    const speakerNotes = {
+      1: "Hi everyone. In this presentation, Guillem and Abril present our course project for Fundamentals of Machine Learning. We strictly apply only the algorithms practiced in our classroom labs P1 through P11 plus the Good Practices checklist (Dummy baselines, stratified splits, scaler fit on Train only, and CV tuning).",
+      2: "Here we state our official hypothesis submitted to the professors: investigating how daily media habits and neuro-fatigue markers predict cognitive decay tiers via Logistic Regression, and predicting continuous attention retention percentage via regularized linear and polynomial regression. We also disclose that the Kaggle dataset was generated via non-linear differential equations based on SART benchmarks, meaning conclusions evaluate this mathematical simulation.",
+      3: "During Phase 3 (Explore), our key finding was platform invariance: attention retention is practically identical across TikTok (52.1%), Reels (52.4%), Shorts (52.7%), and Spotlight (52.0%). Also, following Good Practices, we keep heavy-usage outliers because they represent acute burnout, which is why we evaluate regression with MAE alongside R².",
+      4: "For regression, we tested our second hypothesis: predicting continuous attention retention percentage (0–100%). Linear Ridge/Lasso (P4) achieved R² = 0.8858 (MAE 5.52%), while adding degree-2 polynomial features with Ridge regularization (P2/P4) jumped to R² = 0.9291 (MAE 4.49%), practically matching Gradient Boosting (P10) at R² = 0.9323.",
+      5: "For classification, we tested our first hypothesis using L2-regularized Logistic Regression (P3/P4), reaching 89.89% accuracy and 0.8860 Macro F1 compared to the 42.94% Dummy baseline. We also compared Gaussian Naive Bayes (P5), k-NN and SVMs (P8), Decision Trees (P9), Voting/Bagging/Random Forest ensembles (P10, peaking at 92.78%), and GMM generative classifiers (P11).",
+      6: "In our ablation study with P10 ensembles, removing swipe velocity caused R² to drop to 0.9199 (F1 to 0.9008), while removing bedtime scrolling barely changed anything (R² = 0.9332). This proves that rapid swiping speed harms attention stamina far more than passive viewing time.",
+      7: "We built this live interactive simulator where you can move sliders for daily hours, swiping speed, bedtime scrolling, and sleep to see the real-time prediction of your attention retention (%) and cognitive tier.",
+      8: "Here is the interactive cohort explorer where you can filter and inspect the sample participant records directly.",
+      9: "To conclude, both parts of our official hypothesis are validated strictly using P1–P11 methods. From a digital wellness viewpoint, policies should focus on reducing swiping pacing velocity rather than solely passive screen time."
+    };
+
+    let currentSlide = 1;
+    const totalSlides = 9;
+
+    function initPresentation() {
+      // Create dots
+      const dotsBox = document.getElementById('dotsContainer');
+      dotsBox.innerHTML = '';
+      for (let i = 1; i <= totalSlides; i++) {
+        const dot = document.createElement('button');
+        dot.className = `w-2 h-2 rounded-full transition-all ${i === currentSlide ? 'bg-brand-600 w-4' : 'bg-slate-300 hover:bg-slate-400'}`;
+        dot.onclick = () => goToSlide(i);
+        dotsBox.appendChild(dot);
+      }
+      renderCohortTable(sampleCohort);
+      updateSlideDisplay();
+      initCharts();
+      runLiveInference();
+    }
+
+    function goToSlide(n) {
+      if (n < 1 || n > totalSlides) return;
+      currentSlide = n;
+      updateSlideDisplay();
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlideDisplay();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlideDisplay();
+      }
+    }
+
+    function updateSlideDisplay() {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach(s => {
+        s.classList.remove('active');
+        if (parseInt(s.getAttribute('data-slide')) === currentSlide) {
+          s.classList.add('active');
+        }
+      });
+
+      document.getElementById('slideIndicator').innerText = `Slide ${currentSlide} of ${totalSlides}`;
+      document.getElementById('prevBtn').disabled = currentSlide === 1;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+
+      // Update dots
+      const dots = document.querySelectorAll('#dotsContainer button');
+      dots.forEach((d, idx) => {
+        if (idx + 1 === currentSlide) {
+          d.className = 'w-4 h-2 rounded-full bg-brand-600 transition-all';
+        } else {
+          d.className = 'w-2 h-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all';
+        }
+      });
+
+      // Update speaker notes
+      document.getElementById('speakerNotesContent').innerHTML = `<p>${speakerNotes[currentSlide] || ''}</p>`;
+    }
+
+    function toggleSpeakerNotes() {
+      const drawer = document.getElementById('speakerNotesDrawer');
+      const btnText = document.getElementById('speakerNotesBtnText');
+      if (drawer.classList.contains('hidden')) {
+        drawer.classList.remove('hidden');
+        btnText.innerText = 'Hide Notes';
+      } else {
+        drawer.classList.add('hidden');
+        btnText.innerText = 'Speaker Notes';
+      }
+    }
+
+    function setViewMode(mode) {
+      const slideCont = document.getElementById('slidesContainer');
+      const dashCont = document.getElementById('dashboardContainer');
+      const slideControls = document.getElementById('slideControls');
+      const slideBtn = document.getElementById('viewSlideBtn');
+      const dashBtn = document.getElementById('viewDashBtn');
+
+      if (mode === 'slides') {
+        slideCont.classList.remove('hidden');
+        dashCont.classList.add('hidden');
+        slideControls.classList.remove('hidden');
+        slideBtn.className = 'px-3 py-1.5 rounded-md bg-white text-brand-700 shadow-xs transition';
+        dashBtn.className = 'px-3 py-1.5 rounded-md hover:text-slate-900 transition';
+        updateSlideDisplay();
+      } else {
+        slideCont.classList.add('hidden');
+        dashCont.classList.remove('hidden');
+        slideControls.classList.add('hidden');
+        dashBtn.className = 'px-3 py-1.5 rounded-md bg-white text-brand-700 shadow-xs transition';
+        slideBtn.className = 'px-3 py-1.5 rounded-md hover:text-slate-900 transition';
+
+        // Render all slides sequentially in dashboard container
+        dashCont.innerHTML = '';
+        const allSlides = document.querySelectorAll('.slide');
+        allSlides.forEach(s => {
+          const clone = s.cloneNode(true);
+          clone.classList.add('active');
+          clone.style.display = 'block';
+          dashCont.appendChild(clone);
+        });
+      }
+    }
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      } else if (e.key === 'Escape') {
+        const drawer = document.getElementById('speakerNotesDrawer');
+        if (!drawer.classList.contains('hidden')) toggleSpeakerNotes();
+      }
+    });
+
+    // ==========================================
+    // CHARTS INITIALIZATION
+    // ==========================================
+    function initCharts() {
+      // 1. Regression Benchmark (Practicals P1, P2, P4, P9, P10)
+      const ctxReg = document.getElementById('regBenchmarkChart');
+      if (ctxReg) {
+        new Chart(ctxReg, {
+          type: 'bar',
+          data: {
+            labels: ['OLS [P1/P2]', 'Ridge [P4]', 'Lasso [P4]', 'Poly+Ridge [P2/P4]', 'DT Reg [P9]', 'AdaBoost [P10]', 'GBR [P10]'],
+            datasets: [
+              {
+                label: 'Test R² Score',
+                data: [0.8857, 0.8856, 0.8858, 0.9291, 0.9282, 0.9311, 0.9323],
+                backgroundColor: '#4f46e5',
+                borderRadius: 6
+              },
+              {
+                label: 'Test MAE (%)',
+                data: [5.52, 5.51, 5.52, 4.49, 4.41, 4.39, 4.32],
+                backgroundColor: '#94a3b8',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      // 2. Classification Benchmark (Practicals P3-P5, P8-P11)
+      const ctxClf = document.getElementById('clfBenchmarkChart');
+      if (ctxClf) {
+        new Chart(ctxClf, {
+          type: 'bar',
+          data: {
+            labels: ['NB [P5]', 'GMM [P11]', 'k-NN [P8]', 'SVM RBF [P8]', 'LogReg [P3/P4]', 'Voting [P10]', 'DT [P9]', 'RF [P10]', 'Bagging [P10]'],
+            datasets: [
+              {
+                label: 'Macro F1-Score',
+                data: [0.8053, 0.8316, 0.7893, 0.8279, 0.8860, 0.8927, 0.9073, 0.9133, 0.9292],
+                backgroundColor: '#10b981',
+                borderRadius: 6
+              },
+              {
+                label: 'Accuracy',
+                data: [0.8528, 0.8572, 0.8694, 0.8933, 0.8989, 0.9033, 0.9194, 0.9256, 0.9278],
+                backgroundColor: '#6366f1',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: { y: { min: 0.65, max: 1.0 } }
+          }
+        });
+      }
+
+      // 3. Feature Importance (Practical P10 - Random Forest Classifier)
+      const ctxFeat = document.getElementById('featImpChart');
+      if (ctxFeat) {
+        new Chart(ctxFeat, {
+          type: 'bar',
+          data: {
+            labels: ['Dopamine Burnout', 'Daily Swipes', 'Task-Switch Delay', 'Daily Hours', 'Brain Fog', 'Working Memory'],
+            datasets: [{
+              label: 'Relative Importance (%)',
+              data: [26.35, 19.77, 13.76, 7.91, 5.95, 3.73],
+              backgroundColor: ['#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe', '#e0e7ff', '#cbd5e1'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 35 } }
+          }
+        });
+      }
+
+      // 4. Ablation Studies (P10 Ensembles)
+      const ctxAbl = document.getElementById('ablationChart');
+      if (ctxAbl) {
+        new Chart(ctxAbl, {
+          type: 'bar',
+          data: {
+            labels: ['Full Set', 'Behavioral Only', 'Fatigue Only', 'No Bedtime Scroll', 'No Swipe Velocity'],
+            datasets: [
+              {
+                label: 'Regression R² (GBR)',
+                data: [0.9326, 0.9083, 0.8849, 0.9332, 0.9199],
+                backgroundColor: '#3b82f6',
+                borderRadius: 6
+              },
+              {
+                label: 'Classification F1 (RF)',
+                data: [0.9224, 0.7907, 0.8934, 0.9225, 0.9008],
+                backgroundColor: '#f59e0b',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: { y: { min: 0.7, max: 1.0 } }
+          }
+        });
+      }
+    }
+
+    // ==========================================
+    // LIVE INFERENCE SIMULATOR
+    // ==========================================
+    function runLiveInference() {
+      const hours = parseFloat(document.getElementById('inDailyHours').value);
+      const swipes = parseFloat(document.getElementById('inSwipes').value);
+      const bedtime = parseFloat(document.getElementById('inBedtime').value);
+      const sleep = parseFloat(document.getElementById('inSleep').value);
+      const multitask = parseFloat(document.getElementById('inMultitask').value);
+
+      document.getElementById('valDailyHours').innerText = `${hours.toFixed(1)} hrs/day`;
+      document.getElementById('valSwipes').innerText = `${swipes.toFixed(1)} swipes/min`;
+      document.getElementById('valBedtime').innerText = `${bedtime.toFixed(0)} min`;
+      document.getElementById('valSleep').innerText = `${sleep.toFixed(1)} hrs`;
+      document.getElementById('valMultitask').innerText = `${multitask.toFixed(1)} / 10`;
+
+      // Mathematical approximation calibrated on Random Forest Regressor & Classification boundaries
+      const swipeDensity = swipes * hours; // Range ~1 to ~150
+      const sleepDeficit = Math.max(0, 8.0 - sleep);
+      const bedtimeImpact = (bedtime / 60.0) * 8.5;
+
+      // Base normative attention span is 145 seconds
+      let predSpan = 148.0 - (swipeDensity * 0.95) - (bedtimeImpact * 2.2) - (sleepDeficit * 5.8) - (multitask * 2.4);
+      predSpan = Math.max(8.0, Math.min(153.5, predSpan));
+      const retentionPct = Math.max(5.3, Math.min(100.0, (predSpan / 150.0) * 100.0));
+
+      document.getElementById('outAttentionSpan').innerText = predSpan.toFixed(1);
+      document.getElementById('outRetentionPct').innerText = `${retentionPct.toFixed(1)}%`;
+      document.getElementById('retentionBar').style.width = `${retentionPct.toFixed(0)}%`;
+
+      // Triage tier classification
+      let tier = '';
+      let badgeClass = '';
+      let recText = '';
+
+      if (predSpan >= 95.0) {
+        tier = 'Normal / Intact Focus';
+        badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+        document.getElementById('retentionBar').className = 'bg-emerald-500 h-2.5 rounded-full transition-all duration-300';
+        recText = 'Your cognitive stamina is well preserved. Low swipe velocity and healthy sleep architecture protect your continuous working memory.';
+      } else if (predSpan >= 65.0) {
+        tier = 'Mild Attentional Strain';
+        badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+        document.getElementById('retentionBar').className = 'bg-amber-500 h-2.5 rounded-full transition-all duration-300';
+        recText = 'Mild focus compression detected. Pacing density is triggering microsaccadic attentional drift. Reducing bedtime scrolling by 30 minutes can restore ~10 seconds of span.';
+      } else if (predSpan >= 30.0) {
+        tier = 'Severe Focus Fragmentation';
+        badgeClass = 'bg-orange-500/20 text-orange-300 border-orange-500/30';
+        document.getElementById('retentionBar').className = 'bg-orange-500 h-2.5 rounded-full transition-all duration-300';
+        recText = 'High risk of executive fatigue. Rapid skimming (>8 swipes/min) coupled with sleep disruption is degrading your prefrontal cognitive recovery. Immediate pacing limits recommended.';
+      } else {
+        tier = 'Acute Brain Rot / Executive Burnout';
+        badgeClass = 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+        document.getElementById('retentionBar').className = 'bg-rose-500 h-2.5 rounded-full transition-all duration-300';
+        recText = 'Critical cognitive exhaustion state. Continuous focus is sub-15s, reflecting neuro-attentive habituation to hyper-compressed variable reward feeds. Digital detox required.';
+      }
+
+      const badge = document.getElementById('outTierBadge');
+      badge.className = `inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold border ${badgeClass}`;
+      badge.innerText = tier;
+      document.getElementById('recommendationText').innerText = recText;
+    }
+
+    // ==========================================
+    // COHORT TABLE FILTER & RENDER
+    // ==========================================
+    function renderCohortTable(data) {
+      const tbody = document.getElementById('cohortTableBody');
+      tbody.innerHTML = '';
+      data.forEach(row => {
+        let tierColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+        if (row.cognitive_decay_tier.includes('Mild')) tierColor = 'text-amber-700 bg-amber-50 border-amber-200';
+        if (row.cognitive_decay_tier.includes('Severe')) tierColor = 'text-orange-700 bg-orange-50 border-orange-200';
+        if (row.cognitive_decay_tier.includes('Acute')) tierColor = 'text-rose-700 bg-rose-50 border-rose-200';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-800">${row.participant_id}</td>
+          <td class="p-3">${row.age}y / ${row.gender[0]}</td>
+          <td class="p-3 font-sans">${row.primary_platform}</td>
+          <td class="p-3">${row.daily_short_form_hours}h</td>
+          <td class="p-3">${row.swipes_per_minute}/m</td>
+          <td class="p-3">${row.bedtime_scroll_min}m</td>
+          <td class="p-3">${row.total_sleep_hours}h</td>
+          <td class="p-3 font-bold text-brand-600">${row.sustained_attention_span_sec}s</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${tierColor}">${row.cognitive_decay_tier}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('tableRecordCount').innerText = `${data.length} records matching`;
+    }
+
+    function filterTable() {
+      const query = document.getElementById('tableSearch').value.toLowerCase();
+      const plat = document.getElementById('platformFilter').value;
+      const tier = document.getElementById('tierFilter').value;
+
+      const filtered = sampleCohort.filter(r => {
+        const matchesQuery = r.participant_id.toLowerCase().includes(query) || r.age.toString().includes(query);
+        const matchesPlat = (plat === 'ALL' || r.primary_platform === plat);
+        const matchesTier = (tier === 'ALL' || r.cognitive_decay_tier === tier);
+        return matchesQuery && matchesPlat && matchesTier;
+      });
+      renderCohortTable(filtered);
+    }
+
+    // Initialize on window load
+    window.addEventListener('DOMContentLoaded', initPresentation);
+  </script>
+</body>
+</html>
