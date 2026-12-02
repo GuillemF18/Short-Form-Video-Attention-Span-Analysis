@@ -107,10 +107,8 @@ def main():
     print("=============================================================\n")
 
     # 1. Load Data
-    data_candidates = ['data/kaggle_data.csv', 'kaggle_data.csv', '../data/kaggle_data.csv']
-    data_path = next((p for p in data_candidates if os.path.exists(p)), 'data/kaggle_data.csv')
-    df = pd.read_csv(data_path)
-    print(f"[1] Loaded dataset from '{data_path}': {df.shape[0]} rows, {df.shape[1]} columns")
+    df = pd.read_csv('data/kaggle_data.csv')
+    print(f"[1] Loaded dataset: {df.shape[0]} rows, {df.shape[1]} columns")
 
     # 2. Scrub & Feature Engineering (P1 & P2)
     missing = df.isnull().sum()
