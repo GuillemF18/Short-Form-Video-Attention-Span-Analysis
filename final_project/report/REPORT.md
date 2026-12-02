@@ -40,7 +40,7 @@ Every technique and classifier/regressor in this report originates directly from
 
 ## 2. Dataset Provenance & Origin
 
-We audited `data/kaggle_metadata.json` (9,000 records, 19 features; Section 5: *Provenance & Compliance*) provided by the dataset creator (Samar Talwar) on Kaggle. As stated directly by the creator:
+We use the [Brain Rot: Short-Form Video & Attention Span dataset on Kaggle](https://www.kaggle.com/datasets/samartalwar/brain-rot-short-form-video-and-attention-span) (9,000 records, 19 features). As described by its creator on the dataset page:
 
 > *"Synthesized through non-linear psychophysical differential equations calibrated against published cognitive psychology literature on media multitasking, continuous performance attention tasks (SART), and screen-induced sleep degradation."*
 

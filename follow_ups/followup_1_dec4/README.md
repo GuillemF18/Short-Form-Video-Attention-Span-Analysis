@@ -27,8 +27,8 @@ This milestone strictly addresses the four Follow-Up #1 requirements and applies
   * **Guillem Fernández Romans:** Lead for **Data Hygiene & Experimental Protocol (Phases 1 & 2: Obtain & Scrub)** — auditing raw data integrity, verifying provenance from `kaggle_metadata.json`, outlier policy, feature engineering, early stratified Train/Test split (`RANDOM_SEED = 42`), and mapping candidate algorithms strictly from Practicals P1–P11.
 
 ### Point 2: Data Ingestion & Initial Exploration
-* **Data Source:** Kaggle dataset `data/kaggle_data.csv` (9,000 participant rows × 19 features).
-* **Provenance Verification:** We inspected `kaggle_metadata.json` and resolved the professor's feedback: data was synthesized through non-linear differential equations based on SART attention tasks. All findings describe this simulated system rather than clinical patients.
+* **Data Source:** [Brain Rot: Short-Form Video & Attention Span dataset on Kaggle](https://www.kaggle.com/datasets/samartalwar/brain-rot-short-form-video-and-attention-span) (`data/kaggle_data.csv`, 9,000 participant rows × 19 features).
+* **Data Origin:** As described by its creator on Kaggle (*"Synthesized through non-linear psychophysical differential equations..."*), the dataset is synthetic; all findings describe this mathematical simulation rather than real clinical patients.
 * **Initial Exploration Findings:**
   * **Continuous Target (`attention_retention_pct`):** Mean attention retention is $56.6\%$ (median: $61.1\%$, range: $5.3\%$ to $100\%$).
   * **Imbalanced Classification Target (`cognitive_decay_tier`):** Normal Focus ($42.9\%$), Mild Strain ($40.9\%$), Severe Fragmentation ($15.1\%$), Acute Burnout ($1.2\%$).
