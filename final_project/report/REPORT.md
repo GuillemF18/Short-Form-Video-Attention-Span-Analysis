@@ -54,13 +54,14 @@ Attention retention (`attention_retention_pct`) is measured relative to Continuo
 - **Missing & Duplicate Audit:** Verified $0$ missing values and $0$ duplicate participant IDs across all $9,000$ records.
 - **Leakage Removal:** Excluded `sustained_attention_span_sec` from input predictors because it correlates at $r = 0.999999$ with `attention_retention_pct`.
 - **Outliers Policy & Metric Justification:** IQR checks identify heavy-usage outliers (`daily_short_form_hours`, `swipes_per_minute`, `bedtime_scroll_min`). Following *Good Practices for Projects*, we **retain these outliers** as meaningful extreme fatigue cases and therefore evaluate regression primarily with **MAE** alongside $R^2$, and imbalanced classification (`Acute Burnout` = $1.2\%$) with **Macro F1** and **Confusion Matrices** (Lecture 3).
+- **Causal Habits vs. Fatigue Metrics Separation:** Predictors are partitioned into **17 upstream causal/habit features** (usage duration, swipe rate, bedtime scrolling, sleep, demographics) and **4 downstream neuro-fatigue metrics** (`working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`), enabling both combined evaluation (`X`) and causal-only testing (`X_causal`).
 - **Stratified Split & Normalization:** Split $80/20$ ($7,200$ Train / $1,800$ Test, `RANDOM_SEED = 42`, stratified on `cognitive_decay_tier`), fitting `StandardScaler` strictly on Train.
 - **Feature Engineering:** Created `daily_estimated_swipes`, `bedtime_scroll_hours`, and `short_form_ratio`.
 
 ### 3.2 Exploratory Findings
 - **Attention Retention %:** Mean $56.6\%$, median $61.1\%$, range $5.3\%–100.0\%$.
 - **Platform Invariance:** Cross-platform retention is essentially identical across TikTok ($52.1\%$), Instagram Reels ($52.4\%$), YouTube Shorts ($52.7\%$), and Snapchat Spotlight ($52.0\%$), proving usage intensity drives decay rather than app choice.
-- **Top Linear Correlations with Attention Retention:** `dopamine_burnout_index` ($r = -0.82$), `daily_short_form_hours` ($r = -0.74$), and `swipes_per_minute` ($r = -0.63$).
+- **Top Linear Correlations with Attention Retention:** Causal habits correlate strongly (`daily_short_form_hours` $r = -0.762$, `bedtime_scroll_min` $r = -0.724$, `swipes_per_minute` $r = -0.505$), while downstream neuro-fatigue metrics correlate even more tightly (`task_switch_latency_sec` $r = -0.889$, `dopamine_burnout_index` $r = -0.870$, `working_memory_score` $r = +0.790$).
 
 ---
 

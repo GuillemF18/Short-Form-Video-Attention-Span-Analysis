@@ -33,7 +33,7 @@ This milestone strictly addresses the four Follow-Up #1 requirements and applies
   * **Continuous Target (`attention_retention_pct`):** Mean attention retention is $56.6\%$ (median: $61.1\%$, range: $5.3\%$ to $100\%$).
   * **Imbalanced Classification Target (`cognitive_decay_tier`):** Normal Focus ($42.9\%$), Mild Strain ($40.9\%$), Severe Fragmentation ($15.1\%$), Acute Burnout ($1.2\%$).
   * **Platform Invariance:** Cross-platform averages are virtually identical across TikTok ($52.1\%$), IG Reels ($52.4\%$), YT Shorts ($52.7\%$), and Snapchat Spotlight ($52.0\%$). The habit and swipe pacing drive decay, not the specific app brand.
-  * **Correlation Drivers:** Strongest negative correlations with attention retention are `dopamine_burnout_index` ($r = -0.82$), `daily_short_form_hours` ($r = -0.74$), and `swipes_per_minute` ($r = -0.63$).
+  * **Correlation Drivers (Causal Habits vs. Fatigue Metrics):** Among causal habits, strongest correlations with attention retention are `daily_short_form_hours` ($r = -0.762$), `bedtime_scroll_min` ($r = -0.724$), and `total_screen_time_hours` ($r = -0.715$). Among downstream neuro-fatigue metrics, strongest correlations are `task_switch_latency_sec` ($r = -0.889$), `dopamine_burnout_index` ($r = -0.870$), and `working_memory_score` ($r = +0.790$).
 
 ### Point 3: Data Cleaning, Outlier Policy & Preparation (*Good Practices*)
 * **Missing Values & Leakage Audit:** Audited all 9,000 records; confirmed 0 missing values and 0 duplicated IDs. Explicitly excluded `sustained_attention_span_sec` from model inputs ($r = 0.999999$ with `attention_retention_pct`) to prevent target leakage.
@@ -42,6 +42,7 @@ This milestone strictly addresses the four Follow-Up #1 requirements and applies
   * `daily_estimated_swipes = swipes_per_minute * (daily_short_form_hours * 60)`
   * `bedtime_scroll_hours = bedtime_scroll_min / 60`
   * `short_form_ratio = daily_short_form_hours / (total_screen_time_hours + 1e-5)`
+* **Variable Separation (Causal Habits vs. Fatigue Metrics):** In `followup_1_obtain_scrub_explore.ipynb`, predictors are explicitly partitioned into **Set A (`causal_habit_cols`, 17 features)** representing upstream usage & sleep habits (`X_causal`) and **Set B (`fatigue_metric_cols`, 4 features)** representing downstream neuro-fatigue strain (`working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`), scaled separately on Train only (`X_causal_train_scaled`, `X_train_scaled`).
 * **Early Stratified Split & Scaler Discipline (*Good Practices PDF*):** Performed an 80/20 stratified split (`RANDOM_SEED = 42`, stratified on `cognitive_decay_tier`) immediately after preprocessing so the 1,800-row Test set stays untouched until final evaluation. `StandardScaler` (P2) is fitted on the **Train set only** and then applied to Test.
 * Clean data is stored in `data/cleaned_engineered_data.csv`.
 
