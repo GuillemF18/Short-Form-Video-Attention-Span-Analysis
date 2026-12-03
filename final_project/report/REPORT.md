@@ -48,11 +48,19 @@ Attention retention (`attention_retention_pct`) is measured relative to Continuo
 
 ## 3. Data Preparation, Feature Selection & Exploration
 
-### 3.1 Hygiene, Leakage Prevention & Good Practices
+### 3.1 Hygiene, Feature Selection (`X` vs `Y`) & Good Practices
+Starting from the **19 original columns** in `kaggle_data.csv`, we construct **20 numeric input features (`X`)** and separate **2 prediction targets (`Y`)**:
 - **Missing & Duplicate Audit:** $0$ missing values and $0$ duplicate participant IDs across $9,000$ records.
-- **Columns Excluded from `X`:** `participant_id`, our two prediction targets (`attention_retention_pct`, `cognitive_decay_tier`), `sustained_attention_span_sec` (excluded to avoid target leakage since $r = 0.999999$ with `attention_retention_pct`), and `bedtime_scroll_min` (replaced by `bedtime_scroll_hours` to avoid exact linear redundancy).
-- **Feature Engineering & One-Hot Encoding (`20` input features in `X`):** Created `daily_estimated_swipes`, `bedtime_scroll_hours`, and `short_form_ratio`, plus 5 binary columns (`pd.get_dummies(..., drop_first=True)` on `primary_platform` and `gender`).
-- **Causal Habits vs. Neuro-Fatigue Metrics (Conceptual Note):** Conceptually, 16 features in `X` represent upstream behavioral/sleep habits and demographics (what the user does), while 4 features (`working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`) represent downstream neuro-fatigue symptoms. Keeping both in `X` directly reflects our proposal hypothesis, and we isolate the 16 causal habits in Section 5's ablation study.
+- **Columns Excluded from `X`:**
+  - `participant_id`: Unique row identifier (`ROT-XXXXX`), non-predictive.
+  - `attention_retention_pct` & `cognitive_decay_tier`: Our two prediction targets (`y_reg` and `y_clf`), matching the proposal hypothesis.
+  - `sustained_attention_span_sec`: Measures the exact same construct as `attention_retention_pct` in seconds ($r = 0.999999$); excluded from `X` to prevent **target leakage**.
+  - `bedtime_scroll_min`: Replaced by `bedtime_scroll_hours` so the same variable is not duplicated in two units.
+- **3 Engineered Features Added:** `daily_estimated_swipes = swipes_per_minute * (daily_short_form_hours * 60)`, `bedtime_scroll_hours = bedtime_scroll_min / 60` (consistent with `total_sleep_hours`), and `short_form_ratio = daily_short_form_hours / (total_screen_time_hours + 1e-5)`.
+- **One-Hot Encoding (`pd.get_dummies(..., drop_first=True)` → 5 Binary Columns):**
+  - `primary_platform` (4 apps) → **3 columns** (`Snapchat Spotlight`, `TikTok`, `YouTube Shorts`; `Instagram Reels` is the reference category when all 3 are `0`).
+  - `gender` (3 categories) → **2 columns** (`Male`, `Non-Binary`; `Female` is the reference category when both are `0`).
+- **Final Matrix `X` (`20` features) & Conceptual Grouping:** Combines 12 original numeric columns + 3 engineered + 5 One-Hot columns. Conceptually, 16 features reflect upstream usage habits and demographics (what the user does), while 4 indicators (`working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`) measure downstream neuro-fatigue; keeping both in `X` directly reflects our proposal hypothesis, and Section 5's ablation study isolates the 16 causal habits.
 - **Outliers Policy & Metrics:** IQR checks ($k = 1.5$) identify extreme heavy-usage profiles (`swipes_per_minute`: $8.07\%$, `daily_short_form_hours`: $2.71\%$). We **retain these outliers** as valid high-burnout profiles and evaluate regression with **MAE** alongside $R^2$, and imbalanced classification (`Acute Burnout` = $1.2\%$) with **Macro F1** and **Confusion Matrices**.
 
 ### 3.2 Exploratory Findings

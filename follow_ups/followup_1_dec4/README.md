@@ -32,11 +32,15 @@ We formulate our investigation around the core hypothesis presented to the cours
   * **Imbalanced Classification Target (`cognitive_decay_tier`):** Normal Focus ($42.9\%$), Mild Strain ($40.9\%$), Severe Fragmentation ($15.1\%$), Acute Burnout ($1.2\%$).
   * **Platform Invariance:** Cross-platform averages are virtually identical across TikTok ($52.1\%$), IG Reels ($52.4\%$), YT Shorts ($52.7\%$), and Snapchat Spotlight ($52.0\%$).
 
-### Point 3: Data Cleaning, Outlier Policy & Preparation (*Good Practices*)
-* **Missing Values & Leakage Prevention:** Verified 0 missing values and 0 duplicated IDs. Excluded `participant_id` and `sustained_attention_span_sec` ($r = 0.999999$ with `attention_retention_pct`) from inputs `X`.
-* **Outlier Policy (`k = 1.5 * IQR`):** Detected heavy-usage outliers and decided to **keep them intentionally** as genuine extreme-fatigue behaviors, motivating **MAE** alongside $R^2$ for regression and **Macro F1** for imbalanced classification.
-* **Feature Engineering & Encoding:** Created `daily_estimated_swipes`, `bedtime_scroll_hours` (replacing `bedtime_scroll_min` in `X` to avoid collinearity), and `short_form_ratio`, plus 5 binary One-Hot columns (`drop_first=True` on `primary_platform` and `gender`), producing **20 clean input features in `X`**.
-* **Early Stratified Split:** 80/20 stratified split (`RANDOM_SEED = 42`, `stratify=y_clf`), fitting `StandardScaler` on **Train only**.
+### Point 3: Data Cleaning, Input/Target Organization (`X` vs `Y`) & Split (*Good Practices*)
+Starting from the **19 original columns** in `kaggle_data.csv`, we build **20 numeric input features (`X`)** and separate our **2 prediction targets (`Y`)**:
+* **Missing Values & Outlier Policy (`k = 1.5 * IQR`):** Verified 0 missing values and 0 duplicated IDs. Kept extreme-usage outliers intentionally as genuine acute-burnout profiles, motivating **MAE** alongside $R^2$ for regression and **Macro F1** for imbalanced classification.
+* **Columns Excluded from `X`:** `participant_id` (unique ID), `attention_retention_pct` & `cognitive_decay_tier` (our `Y` targets `y_reg` and `y_clf`), `sustained_attention_span_sec` ($r = 0.999999$ with `attention_retention_pct`, excluded to prevent **target leakage**), and `bedtime_scroll_min` (replaced by `bedtime_scroll_hours` so the same variable is not duplicated in two units).
+* **3 Engineered Features Added:** `daily_estimated_swipes` (`swipes_per_minute * daily_short_form_hours * 60`), `bedtime_scroll_hours` (`bedtime_scroll_min / 60`), and `short_form_ratio` (`daily_short_form_hours / (total_screen_time_hours + 1e-5)`).
+* **One-Hot Encoding (`pd.get_dummies(..., drop_first=True)` → 5 Binary Columns):**
+  * `primary_platform` (4 apps) → **3 columns** (`Snapchat Spotlight`, `TikTok`, `YouTube Shorts`; `Instagram Reels` is the reference category when all 3 are `0`).
+  * `gender` (3 categories) → **2 columns** (`Male`, `Non-Binary`; `Female` is the reference category when both are `0`).
+* **Final Input Matrix `X` (`20` features) & Early Split:** Combines 12 original numeric features (usage habits, sleep/demographics, and 4 neuro-fatigue indicators: `working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`) + 3 engineered + 5 One-Hot columns. Split 80/20 stratified (`RANDOM_SEED = 42`), fitting `StandardScaler` on **Train only**.
 
 ### Point 4: Candidate Models Planned (5 Core Algorithms from P1–P10 + Dummy Baselines)
 * **Sanity Baselines (*Good Practices*):** `DummyRegressor` & `DummyClassifier`.

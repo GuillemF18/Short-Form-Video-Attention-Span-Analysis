@@ -20,6 +20,12 @@ final_project/
 
 ---
 
+## Feature Organization (`19` Raw Columns → `20` Inputs `X` + `2` Targets `Y`)
+* **Excluded from `X`:** `participant_id` (unique ID), `attention_retention_pct` & `cognitive_decay_tier` (`Y` targets), `sustained_attention_span_sec` ($r = 0.999999$ leakage prevention), and `bedtime_scroll_min` (replaced by `bedtime_scroll_hours`).
+* **Final Matrix `X` (`20` features):** 12 original numeric columns + **3 engineered** (`daily_estimated_swipes`, `bedtime_scroll_hours`, `short_form_ratio`) + **5 One-Hot** (`drop_first=True`: `Snapchat Spotlight`, `TikTok`, `YouTube Shorts` with `Instagram Reels` as reference; `Male`, `Non-Binary` with `Female` as reference).
+
+---
+
 ## 5 Core Algorithms Applied (P1–P10 + *Good Practices*)
 - **Good Practices:** Fixed `RANDOM_SEED=42`, early 80/20 stratified split, `StandardScaler` fit on Train only, `DummyRegressor` / `DummyClassifier` baselines, 5-fold `GridSearchCV` tuning on Train only, and `MAE` metric justification for retained outliers.
 1. **Regularized Linear & Polynomial Regression (`P1`, `P2`, `P4`):** `LinearRegression`, `PolynomialFeatures(degree=2)`, and `Ridge` ($L_2$).

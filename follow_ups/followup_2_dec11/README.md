@@ -17,8 +17,8 @@ In this milestone, we evaluate the two-fold proposal hypothesis using **5 clear,
 
 ## 2. Compliance with Teacher Follow-Up #2 Specifications
 
-### Point 1: Model Implementation & Preliminary Results
-We first established `DummyRegressor` ($R^2 = -0.0000$, $\text{MAE} = 16.81\%$) and `DummyClassifier` ($42.94\%$ accuracy, $0.1502$ Macro F1) baselines on the held-out 20% test set ($N = 1,800$, `RANDOM_SEED = 42`):
+### Point 1: Data Setup (`X` vs `Y`), Model Implementation & Preliminary Results
+Following Milestone 1's feature preparation (**19 raw columns → 20 clean input features `X` + 2 targets `Y`**; excluding `participant_id`, `sustained_attention_span_sec` to prevent target leakage, and `bedtime_scroll_min` replaced by `bedtime_scroll_hours`; adding 3 engineered pacing/ratio features + 5 One-Hot dummies with `Instagram Reels` and `Female` as `drop_first=True` references), we first established `DummyRegressor` ($R^2 = -0.0000$, $\text{MAE} = 16.81\%$) and `DummyClassifier` ($42.94\%$ accuracy, $0.1502$ Macro F1) baselines on the held-out 20% test set ($N = 1,800$, `RANDOM_SEED = 42`):
 * **Hypothesis Part 1 (`LogisticRegression`, P3/P4):** Achieved **89.78% test accuracy** and **0.8854 Macro F1**, proving that usage habits + neuro-fatigue markers classify cognitive decay severity tiers accurately. `SVM RBF` ($90.33\%$), pruned `DecisionTree` ($91.94\%$), and `RandomForest` (**92.39%**) deliver additional gains.
 * **Hypothesis Part 2 (Regularized Linear & Polynomial Regression, P1/P2/P4):** Linear OLS & Ridge achieve $R^2 \approx 0.8857$ ($\text{MAE} = 5.51\%$), while **Degree-2 Polynomial + Ridge ($\alpha=50$)** reaches **$R^2 = 0.9292$ ($\text{MAE} = 4.49\%$)** — outperforming even a pruned Decision Tree Regressor ($0.9282$).
 

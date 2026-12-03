@@ -20,9 +20,11 @@
 4. **Decision Tree (`P9`):** `DecisionTreeClassifier(criterion='entropy')` & `DecisionTreeRegressor` with depth pruning (`max_depth = 7`).
 5. **Random Forest (`P10`):** `RandomForestClassifier` (100 trees) + feature importances & ablation study.
 
-### 🛡️ Data Provenance
+### 🛡️ Data Provenance & Feature Organization (`19` Raw → `20` `X` + `2` `Y`)
 * **Dataset:** [Kaggle - Brain Rot: Short-Form Video & Attention Span](https://www.kaggle.com/datasets/samartalwar/brain-rot-short-form-video-and-attention-span) (9,000 records, `data/kaggle_data.csv` & `data/kaggle_metadata.json`).
 * **Origin:** Per the Kaggle description (*"Synthesized through non-linear psychophysical differential equations calibrated against published cognitive psychology literature on media multitasking, continuous performance attention tasks (SART), and screen-induced sleep degradation"*), the dataset is synthetic and conclusions describe this mathematical simulation rather than real clinical patients.
+* **Excluded from `X`:** `participant_id` (ID), `attention_retention_pct` & `cognitive_decay_tier` (our `Y` targets), `sustained_attention_span_sec` ($r = 0.999999$ target leakage), and `bedtime_scroll_min` (replaced by `bedtime_scroll_hours`).
+* **Engineered & One-Hot (`X` = 20 features):** 12 original numeric + 3 engineered (`daily_estimated_swipes`, `bedtime_scroll_hours`, `short_form_ratio`) + 5 One-Hot binary columns (`drop_first=True`: 3 platforms vs. `Instagram Reels`, and 2 genders vs. `Female`), combining 16 behavioral/demographic features with 4 neuro-fatigue metrics (`working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`).
 
 ---
 
