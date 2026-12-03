@@ -23,17 +23,15 @@ We hypothesize that usage patterns, combined with neuro-fatigue indicators, can 
 
 ---
 
-## Course Scope & Practicals (P1 – P11 & Good Practices)
+## Course Scope & Practicals (P1 – P10 & Good Practices)
 
-As practiced in the course laboratory notebooks (`P1` through `P11`) and *Good Practices for Projects.pdf*:
-* **Good Practices:** Fixed `RANDOM_SEED = 42`, stratified 80/20 Train/Test split right after loading data, `StandardScaler` fit on Train only, `DummyRegressor` / `DummyClassifier` baselines, hyperparameters tuned via 5-fold Cross-Validation (`GridSearchCV` / `ShuffleSplit`) on Train only, and `MAE` metric justification for kept outliers.
-* **P1 & P2:** `LinearRegression` (Multiple Linear Regression), `PolynomialFeatures` (degree 2), and Feature Normalization (`StandardScaler`).
-* **P3:** `LogisticRegression` (Binary and Multi-class One-vs-Rest / Multinomial) and Confusion Matrix evaluation.
-* **P4:** Regularization (`Ridge` $L_2$, `Lasso` $L_1$, and `LogisticRegression(penalty='l2')`) tuned via Cross-Validation on Train.
-* **P5:** Probabilities, Bayesian Update, and `GaussianNB` with `ShuffleSplit` cross-validation.
-* **P8:** Support Vector Machines (`SVC` with Linear and RBF kernels, `GridSearchCV`) and `KNeighborsClassifier` (k-NN).
-* **P9–P10:** Information Theory (`criterion='entropy'`), `DecisionTreeClassifier` / `DecisionTreeRegressor`, `VotingClassifier`, `BaggingClassifier`, `RandomForestClassifier`, `AdaBoostRegressor`, and `GradientBoostingRegressor`.
-* **P11:** Density Estimation & Expectation-Maximization (`GaussianMixture` generative classifier per class).
+As practiced in the course laboratory notebooks (`P1` through `P10`) and *Good Practices for Projects.pdf*, this project selects **5 clear, interpretable core algorithms** plus required sanity baselines:
+* **Good Practices:** Fixed `RANDOM_SEED = 42`, stratified 80/20 Train/Test split right after loading data, `StandardScaler` fit on Train only, `DummyRegressor` / `DummyClassifier` baselines, hyperparameters tuned via 5-fold Cross-Validation (`GridSearchCV`) on Train only, and `MAE` metric justification for kept outliers.
+* **1. Regularized Linear & Polynomial Regression (`P1`, `P2`, `P4`):** `LinearRegression` (Multiple Linear Regression), `PolynomialFeatures(degree=2)`, and `Ridge` ($L_2$) tuned via 5-fold CV on Train.
+* **2. Logistic Regression (`P3`, `P4`):** Multi-class `LogisticRegression(penalty='l2')` tuned via 5-fold CV on Train and evaluated via Confusion Matrix & Macro F1.
+* **3. Support Vector Machines (`P8`):** `SVC` with Linear and RBF kernels tuned via `GridSearchCV` on Train.
+* **4. Decision Trees (`P9`):** `DecisionTreeClassifier(criterion='entropy')` and `DecisionTreeRegressor` with depth pruning + tree visualization.
+* **5. Random Forest (`P10`):** `RandomForestClassifier(n_estimators=100, criterion='entropy', max_depth=10, min_samples_leaf=5)` for ensemble triage, Gini feature importances, and ablation analysis.
 
 All algorithms and data transformations are strictly developed at the level practiced in these laboratory sessions to ensure authentic student-level execution.
 
@@ -60,7 +58,7 @@ All algorithms and data transformations are strictly developed at the level prac
 
 ### For the Follow up #2 Session:
 * **1. Model Implementation & Preliminary Results:** You should have implemented at least one model, and have some preliminary results (e.g., baseline Linear Regression and Logistic Regression).
-* **2. Metaparameter Exploration:** You should have explored metaparameters for the model of your choice (e.g., Ridge/Lasso regularization $\alpha$, Decision Tree `max_depth`, SVM kernels/$C$, Random Forest ensemble size).
+* **2. Metaparameter Exploration:** You should have explored metaparameters for the model of your choice (e.g., Ridge regularization $\alpha$, Decision Tree `max_depth`, SVM kernels/$C$, Random Forest `max_depth` and `min_samples_leaf`).
 * **3. Critical Analysis & Appraisal:** You should have analysed your results, and critically appraised the outcomes. *Do they make sense?* (Assessing non-linearity, error distributions, clinical/behavioral coherence, platform invariance).
 * **4. Further Experiments & Ablation Studies:** You should decide whether you need to do more experiments with different models, or further ablation studies to understand better how your model works (isolating the impact of micro-pacing swipe velocity vs passive exposure hours).
 

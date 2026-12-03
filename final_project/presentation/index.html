@@ -109,7 +109,7 @@
               <span class="bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">Cognitive Performance Decay</span>
             </h2>
             <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-              A course project applying strictly the supervised & generative models from Practicals P1–P11 (Linear & Polynomial Regression, Normalization, Logistic Regression, Ridge/Lasso Regularization, Naïve Bayes, k-NN, SVMs, Decision Trees, Voting/Bagging/Random Forest/Boosting ensembles, and GMM/EM) plus <em>Good Practices</em> to evaluate attention retention (%) and cognitive fatigue tiers.
+              A course project applying 5 core models from Practicals P1–P10 (Regularized Linear & Polynomial Regression, Logistic Regression, Support Vector Machines, Decision Trees, and Random Forest) plus <em>Good Practices</em> to evaluate attention retention (%) and cognitive fatigue tiers.
             </p>
 
             <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -122,8 +122,8 @@
                 <div class="text-xs text-slate-500 font-medium">Poly+Ridge R² (P2/P4)</div>
               </div>
               <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-                <div class="text-2xl font-bold text-indigo-600">92.50%</div>
-                <div class="text-xs text-slate-500 font-medium">Bagging Acc. (P10)</div>
+                <div class="text-2xl font-bold text-indigo-600">92.39%</div>
+                <div class="text-xs text-slate-500 font-medium">Random Forest Acc. (P10)</div>
               </div>
               <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 <div class="text-2xl font-bold text-rose-600">89.78%</div>
@@ -163,7 +163,7 @@
             <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-6 text-xs text-slate-500">
               <div><strong>Evaluation:</strong> Fundamentals of ML</div>
               <div><strong>Dataset:</strong> Kaggle (9,000 records)</div>
-              <div><strong>Models:</strong> Dummy, OLS, Poly+Ridge/Lasso, LogReg, NB, k-NN, SVC, Trees, Ensembles, GMM</div>
+              <div><strong>Models:</strong> Dummy, OLS/Poly+Ridge, LogReg, SVM, Decision Tree, Random Forest</div>
             </div>
           </div>
         </div>
@@ -194,10 +194,10 @@
               </div>
 
               <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
-                <div class="font-bold text-slate-900 text-sm">Key Variables Studied:</div>
-                <p>• <strong>Behavioral:</strong> Daily Short-Form Hours (0.3h–10.5h), Swipes/min (1.3–20), Bedtime Scrolling (0–180 min).</p>
-                <p>• <strong>Biophysical & Fatigue:</strong> Nightly Sleep Hours, Multitasking Score, Brain Fog, Dopamine Burnout Index.</p>
-                <p>• <strong>Targets:</strong> Continuous Attention Retention (%) & 4-tier Cognitive Decay severity classification.</p>
+                <div class="font-bold text-slate-900 text-sm">20 Unified Input Features (X):</div>
+                <p>• <strong>Causal Habits & Demographics (16):</strong> Daily Short-Form Hours (0.3h–10.5h), Swipes/min (1.3–20), Nightly Sleep, Platform/Gender dummies & derived pacing/ratio features.</p>
+                <p>• <strong>Neuro-Fatigue Metrics (4):</strong> Working Memory, Task Switch Latency, Brain Fog Score, Dopamine Burnout Index (included in X; isolated conceptually in ablation).</p>
+                <p>• <strong>Targets (Y):</strong> Continuous Attention Retention (%) & 4-tier Cognitive Decay severity classification (<code>sustained_attention_span_sec</code> excluded to prevent leakage).</p>
               </div>
             </div>
 
@@ -217,7 +217,7 @@
                 <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">H1</span>
                 <div>
                   <h4 class="font-bold text-xs text-slate-900">Severity Tier Classification (Logistic Regression - P3/P4)</h4>
-                  <p class="text-[11px] text-slate-600 mt-0.5">Usage patterns + neuro-fatigue indicators classify participants into 4 cognitive tiers (89.89% accuracy, 0.8860 Macro F1 vs 42.9% Dummy).</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Usage patterns + neuro-fatigue indicators classify participants into 4 cognitive tiers (89.78% accuracy, 0.8854 Macro F1 vs 42.9% Dummy).</p>
                 </div>
               </div>
 
@@ -225,7 +225,7 @@
                 <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">H2</span>
                 <div>
                   <h4 class="font-bold text-xs text-slate-900">Continuous Attention Retention % (Regularized OLS & Poly - P2/P4)</h4>
-                  <p class="text-[11px] text-slate-600 mt-0.5">Linear Ridge/Lasso reaches R² = 0.8858 (MAE 5.52%), and Poly deg-2 + Ridge jumps to R² = 0.9291 (MAE 4.49%).</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Linear OLS/Ridge reaches R² = 0.8857 (MAE 5.52%), and Poly deg-2 + Ridge jumps to R² = 0.9292 (MAE 4.49%).</p>
                 </div>
               </div>
 
@@ -343,19 +343,19 @@
                   </thead>
                   <tbody class="divide-y divide-slate-100 text-slate-600">
                     <tr><td class="p-2 font-medium">Dummy Baseline (Mean)</td><td class="p-2">-0.0000</td><td class="p-2">16.81%</td></tr>
-                    <tr><td class="p-2 font-medium">Linear OLS [P1/P2] & Ridge/Lasso [P4]</td><td class="p-2">0.8858</td><td class="p-2">5.52%</td></tr>
-                    <tr><td class="p-2 font-medium text-emerald-700">Poly deg 2 + Ridge (α=50) [P2/P4]</td><td class="p-2 font-semibold text-emerald-600">0.9292</td><td class="p-2 font-semibold text-emerald-600">4.49%</td></tr>
+                    <tr><td class="p-2 font-medium">Linear OLS [P1/P2]</td><td class="p-2">0.8857</td><td class="p-2">5.52%</td></tr>
+                    <tr><td class="p-2 font-medium">Ridge Linear (α=100.0) [P4]</td><td class="p-2">0.8856</td><td class="p-2">5.51%</td></tr>
+                    <tr><td class="p-2 font-medium">Polynomial Reg (deg 2) [P2]</td><td class="p-2">0.9294</td><td class="p-2">4.48%</td></tr>
+                    <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2 rounded-l-lg">Poly deg 2 + Ridge (α=50) [P2/P4]</td><td class="p-2 text-brand-600">0.9292</td><td class="p-2 rounded-r-lg">4.49%</td></tr>
                     <tr><td class="p-2 font-medium">Decision Tree Reg (d=7) [P9]</td><td class="p-2">0.9282</td><td class="p-2">4.41%</td></tr>
-                    <tr><td class="p-2 font-medium">AdaBoost Regressor [P10]</td><td class="p-2">0.9303</td><td class="p-2">4.42%</td></tr>
-                    <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2 rounded-l-lg">Gradient Boosting Reg [P10]</td><td class="p-2 text-brand-600">0.9324</td><td class="p-2 rounded-r-lg">4.31%</td></tr>
                   </tbody>
                 </table>
               </div>
 
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
                 <div class="font-bold text-slate-900">Key Curricular Takeaways (Good Practices):</div>
-                <p>• <strong>Hypothesis 2 Validated:</strong> Regularized Poly deg-2 + Ridge (tuned via 5-fold CV on Train) boosts R² from 0.8857 to <strong>0.9292</strong> (MAE 4.49%).</p>
-                <p>• <strong>Boosting Peak:</strong> Gradient Boosting [P10] reaches R² = 0.9324 (MAE 4.31%), beating the Dummy baseline (16.81%) by nearly 4×.</p>
+                <p>• <strong>Hypothesis 2 Validated:</strong> Regularized Poly deg-2 + Ridge (tuned via 5-fold CV on Train) boosts R² from 0.8857 to <strong>0.9292</strong> (MAE 4.49%), beating the Dummy baseline (16.81%) by nearly 4×.</p>
+                <p>• <strong>Tree Interpretability:</strong> A depth-7 Decision Tree Regressor [P9] achieves R² = 0.9282 (MAE 4.41%) using simple threshold splits without polynomial expansion.</p>
               </div>
             </div>
           </div>
@@ -426,7 +426,7 @@
 
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
                 <div class="font-bold text-slate-900">Hypothesis 1 & Triage Efficacy:</div>
-                <p>• <strong>Logistic Regression (P3/P4):</strong> 89.78% acc, 0.8854 Macro F1 (vs 42.94% Dummy baseline). Bagging [P10] peaks at <strong>92.50%</strong>.</p>
+                <p>• <strong>Logistic Regression (P3/P4):</strong> 89.78% acc, 0.8854 Macro F1 (vs 42.94% Dummy baseline). Random Forest [P10] peaks at <strong>92.39%</strong> (0.9129 Macro F1).</p>
                 <p>• <strong>Acute Burnout Sensitivity:</strong> 18/21 detected (94.7% precision), and <strong>0 healthy users</strong> misclassified as severe.</p>
               </div>
             </div>
@@ -471,15 +471,15 @@
           <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="p-4 rounded-xl bg-white border border-slate-200">
               <span class="font-bold text-brand-600">1. Pacing Velocity Dominance:</span>
-              <p class="text-slate-600 mt-1">Ablating <code>swipes_per_minute</code> drops regression R² from 0.9326 to 0.9199, while ablating bedtime scrolling leaves it at 0.9332. <strong>Fast swiping harms focus faster than passive duration.</strong></p>
+              <p class="text-slate-600 mt-1">Ablating swipe velocity drops Poly+Ridge R² from 0.9292 to 0.9231 (and RF F1 from 0.9129 to 0.9027), while ablating bedtime scrolling leaves R² at 0.9292. <strong>Fast swiping harms focus faster than passive duration.</strong></p>
             </div>
             <div class="p-4 rounded-xl bg-white border border-slate-200">
-              <span class="font-bold text-emerald-600">2. Passive Telemetry Efficacy:</span>
-              <p class="text-slate-600 mt-1">Device telemetry alone predicts continuous attention retention (%) with <strong>R² = 0.9083</strong> without requiring neuro-psychological survey inputs.</p>
+              <span class="font-bold text-emerald-600">2. Causal Habits Predict Retention:</span>
+              <p class="text-slate-600 mt-1">Causal habit features alone (16 inputs) predict continuous attention retention (%) with <strong>R² = 0.9276</strong> without requiring neuro-fatigue survey scores.</p>
             </div>
             <div class="p-4 rounded-xl bg-white border border-slate-200">
               <span class="font-bold text-purple-600">3. Neuro-Fatigue Triage Synergism:</span>
-              <p class="text-slate-600 mt-1">Adding neuro-fatigue indices boosts multi-class macro F1 from <strong>0.7907 to 0.9224</strong> (+13.2% gain).</p>
+              <p class="text-slate-600 mt-1">Including the 4 neuro-fatigue metrics in X boosts Random Forest multi-class Macro F1 from <strong>0.8110 to 0.9129</strong> (+10.2% gain).</p>
             </div>
           </div>
         </div>
@@ -670,7 +670,7 @@
               <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">1</div>
               <h3 class="font-bold text-slate-900 text-sm">Algorithmic Tradeoffs</h3>
               <p class="text-xs text-slate-600 leading-relaxed">
-                Linear models (OLS/Ridge/Lasso, R² = 0.8858; Logistic Regression, 89.89%) validate both hypotheses directly. Polynomial degree-2 + Ridge (R² = 0.9291) and P10 ensembles (Bagging 92.78%, GBR R² = 0.9323) capture non-linear cliff-drops.
+                Linear models (OLS/Ridge, R² = 0.8857; Logistic Regression, 89.78%) validate both hypotheses directly. Polynomial degree-2 + Ridge (R² = 0.9292), Decision Trees (91.94% / R² = 0.9282), SVMs (90.33%), and Random Forest (92.39%) capture non-linear cliff-drops cleanly.
               </p>
             </div>
 
@@ -781,15 +781,15 @@
 
     // Speaker notes map (Student presentation voice)
     const speakerNotes = {
-      1: "Hi everyone. In this presentation, Guillem and Abril present our course project for Fundamentals of Machine Learning. We strictly apply only the algorithms practiced in our classroom labs P1 through P11 plus the Good Practices checklist (Dummy baselines, stratified splits, scaler fit on Train only, and CV tuning).",
-      2: "Here we state our official hypothesis submitted to the professors: investigating how daily media habits and neuro-fatigue markers predict cognitive decay tiers via Logistic Regression, and predicting continuous attention retention percentage via regularized linear and polynomial regression. We also disclose that the Kaggle dataset was generated via non-linear differential equations based on SART benchmarks, meaning conclusions evaluate this mathematical simulation.",
+      1: "Hi everyone. In this presentation, Guillem and Abril present our course project for Fundamentals of Machine Learning. We strictly apply 5 clear, interpretable algorithms practiced in classroom labs P1 through P10 plus the Good Practices checklist (Dummy baselines, stratified splits, scaler fit on Train only, and CV tuning).",
+      2: "Here we state our official hypothesis submitted to the professors: investigating how daily media habits and neuro-fatigue markers predict cognitive decay tiers via Logistic Regression, and predicting continuous attention retention percentage via regularized linear and polynomial regression. We group all 20 clean features into X and reserve the conceptual causal vs. fatigue distinction for our ablation study. We also disclose that the Kaggle dataset was synthesized via differential equations.",
       3: "During Phase 3 (Explore), our key finding was platform invariance: attention retention is practically identical across TikTok (52.1%), Reels (52.4%), Shorts (52.7%), and Spotlight (52.0%). Also, following Good Practices, we keep heavy-usage outliers because they represent acute burnout, which is why we evaluate regression with MAE alongside R².",
-      4: "For regression, we tested our second hypothesis: predicting continuous attention retention percentage (0–100%). Linear Ridge/Lasso (P4) achieved R² = 0.8858 (MAE 5.52%), while adding degree-2 polynomial features with Ridge regularization (P2/P4) jumped to R² = 0.9291 (MAE 4.49%), practically matching Gradient Boosting (P10) at R² = 0.9323.",
-      5: "For classification, we tested our first hypothesis using L2-regularized Logistic Regression (P3/P4), reaching 89.89% accuracy and 0.8860 Macro F1 compared to the 42.94% Dummy baseline. We also compared Gaussian Naive Bayes (P5), k-NN and SVMs (P8), Decision Trees (P9), Voting/Bagging/Random Forest ensembles (P10, peaking at 92.78%), and GMM generative classifiers (P11).",
-      6: "In our ablation study with P10 ensembles, removing swipe velocity caused R² to drop to 0.9199 (F1 to 0.9008), while removing bedtime scrolling barely changed anything (R² = 0.9332). This proves that rapid swiping speed harms attention stamina far more than passive viewing time.",
+      4: "For regression, we tested our second hypothesis: predicting continuous attention retention percentage (0–100%). Linear OLS/Ridge (P1/P4) achieved R² = 0.8857 (MAE 5.52%), while adding degree-2 polynomial features with Ridge regularization (P2/P4) jumped to R² = 0.9292 (MAE 4.49%), closely matched by a depth-7 Decision Tree Regressor (P9) at R² = 0.9282 (MAE 4.41%).",
+      5: "For classification, we tested our first hypothesis using L2-regularized Logistic Regression (P3/P4), reaching 89.78% accuracy and 0.8854 Macro F1 compared to the 42.94% Dummy baseline. We then progressed through Linear & RBF SVMs (P8, 89.94%–90.33%), an Entropy Decision Tree (P9, 91.94%), and Random Forest (P10), peaking at 92.39% accuracy and 0.9129 Macro F1.",
+      6: "In our ablation study, removing swipe velocity dropped Poly+Ridge R² from 0.9292 to 0.9231 (and Random Forest F1 from 0.9129 to 0.9027), while removing bedtime scrolling kept R² at 0.9292 (F1 = 0.9214). Also, causal habits alone achieve R² = 0.9276, while adding the 4 neuro-fatigue metrics boosts classification F1 from 0.8110 to 0.9129.",
       7: "We built this live interactive simulator where you can move sliders for daily hours, swiping speed, bedtime scrolling, and sleep to see the real-time prediction of your attention retention (%) and cognitive tier.",
       8: "Here is the interactive cohort explorer where you can filter and inspect the sample participant records directly.",
-      9: "To conclude, both parts of our official hypothesis are validated strictly using P1–P11 methods. From a digital wellness viewpoint, policies should focus on reducing swiping pacing velocity rather than solely passive screen time."
+      9: "To conclude, both parts of our official hypothesis are validated strictly using 5 core P1–P10 algorithms. From a digital wellness viewpoint, policies should focus on reducing swiping pacing velocity rather than solely passive screen time."
     };
 
     let currentSlide = 1;
@@ -919,23 +919,23 @@
     // CHARTS INITIALIZATION
     // ==========================================
     function initCharts() {
-      // 1. Regression Benchmark (Practicals P1, P2, P4, P9, P10)
+      // 1. Regression Benchmark (Core Practicals P1, P2, P4, P9)
       const ctxReg = document.getElementById('regBenchmarkChart');
       if (ctxReg) {
         new Chart(ctxReg, {
           type: 'bar',
           data: {
-            labels: ['OLS [P1/P2]', 'Ridge [P4]', 'Lasso [P4]', 'Poly+Ridge [P2/P4]', 'DT Reg [P9]', 'AdaBoost [P10]', 'GBR [P10]'],
+            labels: ['OLS [P1/P2]', 'Ridge [P4]', 'Poly deg 2 [P2]', 'Poly+Ridge [P2/P4]', 'DT Reg [P9]'],
             datasets: [
               {
                 label: 'Test R² Score',
-                data: [0.8857, 0.8856, 0.8858, 0.9292, 0.9282, 0.9303, 0.9324],
+                data: [0.8857, 0.8856, 0.9294, 0.9292, 0.9282],
                 backgroundColor: '#4f46e5',
                 borderRadius: 6
               },
               {
                 label: 'Test MAE (%)',
-                data: [5.52, 5.51, 5.52, 4.49, 4.41, 4.42, 4.31],
+                data: [5.52, 5.51, 4.48, 4.49, 4.41],
                 backgroundColor: '#94a3b8',
                 borderRadius: 6
               }
@@ -950,23 +950,23 @@
         });
       }
 
-      // 2. Classification Benchmark (Practicals P3-P5, P8-P11)
+      // 2. Classification Benchmark (Core Practicals P3, P4, P8, P9, P10)
       const ctxClf = document.getElementById('clfBenchmarkChart');
       if (ctxClf) {
         new Chart(ctxClf, {
           type: 'bar',
           data: {
-            labels: ['NB [P5]', 'GMM [P11]', 'k-NN [P8]', 'SVM RBF [P8]', 'LogReg [P3/P4]', 'Voting [P10]', 'DT [P9]', 'RF [P10]', 'Bagging [P10]'],
+            labels: ['LogReg [P3/P4]', 'SVM Linear [P8]', 'SVM RBF [P8]', 'Decision Tree [P9]', 'Random Forest [P10]'],
             datasets: [
               {
                 label: 'Macro F1-Score',
-                data: [0.8176, 0.8495, 0.8148, 0.8442, 0.8854, 0.8894, 0.9073, 0.9129, 0.9275],
+                data: [0.8854, 0.8874, 0.8442, 0.9073, 0.9129],
                 backgroundColor: '#10b981',
                 borderRadius: 6
               },
               {
                 label: 'Accuracy',
-                data: [0.8572, 0.8711, 0.8717, 0.9033, 0.8978, 0.9000, 0.9194, 0.9239, 0.9250],
+                data: [0.8978, 0.8994, 0.9033, 0.9194, 0.9239],
                 backgroundColor: '#6366f1',
                 borderRadius: 6
               }
@@ -976,7 +976,7 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { position: 'top' } },
-            scales: { y: { min: 0.65, max: 1.0 } }
+            scales: { y: { min: 0.75, max: 1.0 } }
           }
         });
       }
@@ -1005,23 +1005,23 @@
         });
       }
 
-      // 4. Ablation Studies (P10 Ensembles)
+      // 4. Ablation Studies (Poly+Ridge & Random Forest)
       const ctxAbl = document.getElementById('ablationChart');
       if (ctxAbl) {
         new Chart(ctxAbl, {
           type: 'bar',
           data: {
-            labels: ['Full Set', 'Behavioral Only', 'Fatigue Only', 'No Bedtime Scroll', 'No Swipe Velocity'],
+            labels: ['Full Set (20)', 'Causal Habits (16)', 'Fatigue Only (4)', 'No Bedtime Scroll', 'No Swipe Velocity'],
             datasets: [
               {
-                label: 'Regression R² (GBR)',
-                data: [0.9326, 0.9083, 0.8849, 0.9332, 0.9199],
+                label: 'Regression R² (Poly+Ridge)',
+                data: [0.9292, 0.9276, 0.8534, 0.9292, 0.9231],
                 backgroundColor: '#3b82f6',
                 borderRadius: 6
               },
               {
                 label: 'Classification F1 (RF)',
-                data: [0.9214, 0.7949, 0.8934, 0.9225, 0.9048],
+                data: [0.9129, 0.8110, 0.8879, 0.9214, 0.9027],
                 backgroundColor: '#f59e0b',
                 borderRadius: 6
               }
@@ -1031,7 +1031,7 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: { legend: { position: 'top' } },
-            scales: { y: { min: 0.7, max: 1.0 } }
+            scales: { y: { min: 0.75, max: 1.0 } }
           }
         });
       }

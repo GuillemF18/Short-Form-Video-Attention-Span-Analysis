@@ -17,33 +17,21 @@
       "Test R2": 0.8857,
       "Test MAE (%)": 5.52
     },
+    "Ridge Linear (alpha=100.0) [P4]": {
+      "Test R2": 0.8856,
+      "Test MAE (%)": 5.51
+    },
     "Polynomial Regression (deg 2) [P2]": {
       "Test R2": 0.9294,
       "Test MAE (%)": 4.48
     },
-    "Ridge L2 (alpha=100.0) [P4]": {
-      "Test R2": 0.8856,
-      "Test MAE (%)": 5.51
-    },
-    "Poly deg 2 + Ridge (a=50.0) [P2/P4]": {
+    "Poly deg 2 + Ridge (alpha=50.0) [P2/P4]": {
       "Test R2": 0.9292,
       "Test MAE (%)": 4.49
     },
-    "Lasso L1 (alpha=0.05) [P4]": {
-      "Test R2": 0.8858,
-      "Test MAE (%)": 5.52
-    },
-    "Decision Tree Reg (d=7) [P9]": {
+    "Decision Tree Reg (depth=7) [P9]": {
       "Test R2": 0.9282,
       "Test MAE (%)": 4.41
-    },
-    "AdaBoost Regressor [P10]": {
-      "Test R2": 0.9303,
-      "Test MAE (%)": 4.42
-    },
-    "Gradient Boosting Reg [P10]": {
-      "Test R2": 0.9324,
-      "Test MAE (%)": 4.31
     }
   },
   "classification_benchmarks": {
@@ -55,15 +43,6 @@
       "Accuracy": 0.8978,
       "Macro F1": 0.8854
     },
-    "Gaussian Naive Bayes [P5]": {
-      "Accuracy": 0.8572,
-      "Macro F1": 0.8176,
-      "CV Mean Acc": 0.8618
-    },
-    "k-NN (k=15) [P8]": {
-      "Accuracy": 0.8717,
-      "Macro F1": 0.8148
-    },
     "SVM Linear (C=5.0) [P8]": {
       "Accuracy": 0.8994,
       "Macro F1": 0.8874
@@ -72,25 +51,13 @@
       "Accuracy": 0.9033,
       "Macro F1": 0.8442
     },
-    "Decision Tree (d=7) [P9]": {
+    "Decision Tree (depth=7) [P9]": {
       "Accuracy": 0.9194,
       "Macro F1": 0.9073
-    },
-    "Voting Classifier (Soft) [P10]": {
-      "Accuracy": 0.9,
-      "Macro F1": 0.8894
-    },
-    "Bagging Classifier [P10]": {
-      "Accuracy": 0.925,
-      "Macro F1": 0.9275
     },
     "Random Forest Classifier [P10]": {
       "Accuracy": 0.9239,
       "Macro F1": 0.9129
-    },
-    "GMM (EM Generative) [P11]": {
-      "Accuracy": 0.8711,
-      "Macro F1": 0.8495
     }
   },
   "confusion_matrices": {
@@ -174,25 +141,25 @@
     ]
   },
   "ablation_study": {
-    "Full Feature Set": {
-      "Regression R2": 0.9326,
+    "Full Model (20 features)": {
+      "Regression R2": 0.9292,
+      "Classification Macro F1": 0.9129
+    },
+    "Causal Habits Only (16)": {
+      "Regression R2": 0.9276,
+      "Classification Macro F1": 0.811
+    },
+    "Fatigue Metrics Only (4)": {
+      "Regression R2": 0.8534,
+      "Classification Macro F1": 0.8879
+    },
+    "Without Bedtime Scroll": {
+      "Regression R2": 0.9292,
       "Classification Macro F1": 0.9214
     },
-    "Behavioral Metrics Only": {
-      "Regression R2": 0.9083,
-      "Classification Macro F1": 0.7949
-    },
-    "Fatigue Metrics Only": {
-      "Regression R2": 0.8849,
-      "Classification Macro F1": 0.8934
-    },
-    "Without Bedtime Scrolling": {
-      "Regression R2": 0.9332,
-      "Classification Macro F1": 0.9225
-    },
     "Without Swipe Velocity": {
-      "Regression R2": 0.9199,
-      "Classification Macro F1": 0.9048
+      "Regression R2": 0.9231,
+      "Classification Macro F1": 0.9027
     }
   },
   "feature_importance_top7": [

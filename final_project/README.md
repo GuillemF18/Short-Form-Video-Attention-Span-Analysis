@@ -10,28 +10,27 @@
 
 ```
 final_project/
-├── data/cleaned_engineered_data.csv       # Preprocessed 9,000-row cohort
-├── figures/                               # Clean figures (Fig 1 – Fig 9)
+├── data/                                  # kaggle_data.csv, kaggle_metadata.json & cleaned_engineered_data.csv
+├── figures/                               # Clean figures (Fig 1 – Fig 10)
 ├── models/                                # Saved .joblib models & pipeline_metrics.json
-├── notebooks/end_to_end_pipeline.ipynb    # Master Jupyter Notebook (P1–P11 + Good Practices)
+├── notebooks/end_to_end_pipeline.ipynb    # Master Jupyter Notebook (5 Core Algorithms + Good Practices)
 ├── presentation/                          # Interactive Web Presentation & Simulator
 └── report/REPORT.md                       # Formal 5-page academic report
 ```
 
 ---
 
-## Course Practicals Applied (Strictly P1–P11 + *Good Practices*)
-- **Good Practices:** Fixed `RANDOM_SEED=42`, stratified Train/Test split before modeling, `StandardScaler` fit on Train only, `DummyRegressor` / `DummyClassifier` baselines, 5-fold CV tuning on Train only, and `MAE` metric justification for retained outliers.
-- **P1 & P2:** `LinearRegression`, `StandardScaler`, `PolynomialFeatures(degree=2)`.
-- **P3 & P4:** `LogisticRegression(penalty='l2')`, `Ridge`, `Lasso`, 5-fold CV tuning.
-- **P5:** `GaussianNB` with `ShuffleSplit` cross-validation.
-- **P8:** `KNeighborsClassifier` and `SVC` (Linear/RBF) via `GridSearchCV`.
-- **P9–P10:** `DecisionTreeClassifier` / `Regressor`, `VotingClassifier`, `BaggingClassifier`, `RandomForestClassifier`, `AdaBoostRegressor`, `GradientBoostingRegressor`.
-- **P11:** `GaussianMixture` (EM generative density classifier per class).
+## 5 Core Algorithms Applied (P1–P10 + *Good Practices*)
+- **Good Practices:** Fixed `RANDOM_SEED=42`, early 80/20 stratified split, `StandardScaler` fit on Train only, `DummyRegressor` / `DummyClassifier` baselines, 5-fold `GridSearchCV` tuning on Train only, and `MAE` metric justification for retained outliers.
+1. **Regularized Linear & Polynomial Regression (`P1`, `P2`, `P4`):** `LinearRegression`, `PolynomialFeatures(degree=2)`, and `Ridge` ($L_2$).
+2. **Logistic Regression (`P3`, `P4`):** L2-regularized multi-class classifier.
+3. **Support Vector Machine (`P8`):** `SVC` (`linear` and `rbf` kernels).
+4. **Decision Tree (`P9`):** `DecisionTreeClassifier(criterion='entropy')` & `DecisionTreeRegressor` with depth pruning (`max_depth=7`).
+5. **Random Forest (`P10`):** `RandomForestClassifier` (100 trees) + feature importances & ablation analysis.
 
 ---
 
 ## Key Verified Results
-1. **Regression (`attention_retention_pct` %):** Dummy ($R^2 = 0.00$, MAE = 16.81%), Ridge/Lasso ($R^2 = 0.8858$, MAE = 5.52%), **Poly deg 2 + Ridge** ($R^2 = 0.9292$, MAE = 4.49%), **Gradient Boosting** ($R^2 = 0.9324$, MAE = 4.31%).
-2. **Classification (`cognitive_decay_tier`):** Dummy (42.94%), **Logistic Regression [P3/P4]** (89.78%, Macro F1 = 0.8854), **Bagging Classifier [P10]** (92.50%, Macro F1 = 0.9275), **Random Forest [P10]** (92.39%, 100% precision on Acute Burnout).
-3. **Ablation:** Removing swipe velocity drops $R^2$ from 0.9326 to 0.9199, whereas removing bedtime scrolling leaves $R^2$ at 0.9332.
+1. **Regression (`attention_retention_pct` %):** Dummy ($R^2 = -0.00$, MAE = 16.81%), Ridge Linear ($R^2 = 0.8856$, MAE = 5.51%), **Poly deg 2 + Ridge** ($R^2 = 0.9292$, MAE = 4.49%), **Decision Tree Reg** ($R^2 = 0.9282$, MAE = 4.41%).
+2. **Classification (`cognitive_decay_tier`):** Dummy (42.94%), **Logistic Regression [P3/P4]** (89.78%, Macro F1 = 0.8854), **SVM Linear / RBF [P8]** (89.94% / 90.33%), **Decision Tree [P9]** (91.94%), **Random Forest [P10]** (92.39%, Macro F1 = 0.9129).
+3. **Ablation:** **Causal Habits Only (16 features)** maintains $R^2 = 0.9276$ in continuous regression, while adding the 4 neuro-fatigue metrics raises classification Macro F1 from $0.8110$ to $0.9129$.
