@@ -59,7 +59,7 @@ All algorithms and data transformations are strictly developed at the level prac
 ### For the Follow up #2 Session:
 * **1. Model Implementation & Preliminary Results:** You should have implemented at least one model, and have some preliminary results (e.g., baseline Linear Regression and Logistic Regression).
 * **2. Metaparameter Exploration:** You should have explored metaparameters for the model of your choice (e.g., Ridge regularization $\alpha$, Decision Tree `max_depth`, SVM kernels/$C$, Random Forest `max_depth` and `min_samples_leaf`).
-* **3. Critical Analysis & Appraisal:** You should have analysed your results, and critically appraised the outcomes. *Do they make sense?* (Assessing non-linearity, error distributions, clinical/behavioral coherence, platform invariance).
+* **3. Critical Analysis & Appraisal:** You should have analysed your results, and critically appraised the outcomes. *Do they make sense?* (Assessing non-linearity, error distributions, clinical/behavioral coherence, platform pacing differences).
 * **4. Further Experiments & Ablation Studies:** You should decide whether you need to do more experiments with different models, or further ablation studies to understand better how your model works (isolating the impact of micro-pacing swipe velocity vs passive exposure hours).
 
 ---

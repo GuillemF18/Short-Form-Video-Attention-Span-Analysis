@@ -390,15 +390,15 @@ def main():
     # =============================================================
     print("\n--- Generating Clean Figures for Deliverables ---")
 
-    # FIG 1: Distributions
+    # FIG 1: Distributions (clean histograms without KDE)
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    sns.histplot(df['attention_retention_pct'], kde=True, color='#2563eb', bins=30, ax=axes[0])
+    sns.histplot(df['attention_retention_pct'], color='#2563eb', bins=30, edgecolor='white', ax=axes[0])
     axes[0].set_title('Distribution of Attention Retention (%)', fontsize=12, fontweight='bold')
     axes[0].set_xlabel('Attention Retention (%)')
     axes[0].axvline(df['attention_retention_pct'].mean(), color='red', linestyle='--', label=f'Mean: {df["attention_retention_pct"].mean():.1f}%')
     axes[0].legend()
 
-    sns.histplot(df['daily_short_form_hours'], kde=True, color='#7c3aed', bins=30, ax=axes[1])
+    sns.histplot(df['daily_short_form_hours'], color='#7c3aed', bins=30, edgecolor='white', ax=axes[1])
     axes[1].set_title('Distribution of Daily Short-Form Usage (hours)', fontsize=12, fontweight='bold')
     axes[1].set_xlabel('Daily Hours')
     axes[1].axvline(df['daily_short_form_hours'].mean(), color='red', linestyle='--', label=f'Mean: {df["daily_short_form_hours"].mean():.1f}h')
@@ -421,17 +421,26 @@ def main():
     plt.tight_layout()
     save_fig(fig, 'fig2_tiers_behavior_boxplots.png')
 
-    # FIG 3: Platform Comparison
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    sns.barplot(data=df, x='primary_platform', y='daily_short_form_hours', hue='primary_platform', palette='Blues_d', legend=False, ax=axes[0])
-    axes[0].set_title('Average Daily Hours Across Platforms', fontsize=12, fontweight='bold')
+    # FIG 3: Platform Comparison (Hours vs Swipe Velocity vs Attention Retention)
+    platform_order = ['YouTube Shorts', 'Instagram Reels', 'TikTok', 'Snapchat Spotlight']
+    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
+    sns.barplot(data=df, x='primary_platform', y='daily_short_form_hours', order=platform_order, hue='primary_platform', hue_order=platform_order, palette='Blues_d', legend=False, ax=axes[0])
+    axes[0].set_title('Avg. Daily Hours (~3.2h across all apps)', fontsize=11, fontweight='bold')
     axes[0].set_xlabel('')
     axes[0].set_ylabel('Daily Hours')
+    axes[0].tick_params(axis='x', rotation=15)
 
-    sns.barplot(data=df, x='primary_platform', y='attention_retention_pct', hue='primary_platform', palette='Purples_d', legend=False, ax=axes[1])
-    axes[1].set_title('Average Attention Retention (%) Across Platforms', fontsize=12, fontweight='bold')
+    sns.barplot(data=df, x='primary_platform', y='swipes_per_minute', order=platform_order, hue='primary_platform', hue_order=platform_order, palette='Oranges_d', legend=False, ax=axes[1])
+    axes[1].set_title('Avg. Swipes/Min (4.1 -> 9.2)', fontsize=11, fontweight='bold')
     axes[1].set_xlabel('')
-    axes[1].set_ylabel('Attention Retention (%)')
+    axes[1].set_ylabel('Swipes per Minute')
+    axes[1].tick_params(axis='x', rotation=15)
+
+    sns.barplot(data=df, x='primary_platform', y='attention_retention_pct', order=platform_order, hue='primary_platform', hue_order=platform_order, palette='Purples_d', legend=False, ax=axes[2])
+    axes[2].set_title('Avg. Attention Retention (64.2% -> 49.2%)', fontsize=11, fontweight='bold')
+    axes[2].set_xlabel('')
+    axes[2].set_ylabel('Attention Retention (%)')
+    axes[2].tick_params(axis='x', rotation=15)
     plt.tight_layout()
     save_fig(fig, 'fig3_platform_comparison.png')
 

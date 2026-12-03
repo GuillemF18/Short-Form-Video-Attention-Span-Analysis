@@ -282,11 +282,11 @@
               </div>
 
               <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-xs space-y-2">
-                <h4 class="font-bold text-indigo-900 text-sm">Platform Invariance & Outliers Policy</h4>
+                <h4 class="font-bold text-indigo-900 text-sm">Platform Pacing Gap & Outliers Policy</h4>
                 <p class="text-indigo-800 leading-relaxed">
-                  Mean retention is virtually identical across TikTok (52.1%), Instagram Reels (52.4%), YouTube Shorts (52.7%), and Snapchat (52.0%). Following <em>Good Practices</em>, heavy-usage outliers are kept intentionally, motivating <strong>MAE</strong> alongside R².
+                  Daily hours are similar across apps (3.15–3.25 h/day), yet mean retention drops from <strong>YouTube Shorts (64.2%)</strong> &amp; <strong>IG Reels (59.3%)</strong> to <strong>TikTok (52.4%)</strong> &amp; <strong>Snapchat Spotlight (49.2%)</strong> as swiping speed doubles (4.1 → 9.2 swipes/min). Following <em>Good Practices</em>, extreme outliers are kept, motivating <strong>MAE</strong> alongside R².
                 </p>
-                <div class="font-semibold text-brand-700">👉 Cognitive decay is driven by interaction pacing, not platform brand.</div>
+                <div class="font-semibold text-brand-700">👉 Decay tracks swiping velocity across apps, not hours alone.</div>
               </div>
             </div>
 
@@ -783,7 +783,7 @@
     const speakerNotes = {
       1: "Hi everyone. In this presentation, Guillem and Abril present our course project for Fundamentals of Machine Learning. We strictly apply 5 clear, interpretable algorithms practiced in classroom labs P1 through P10 plus the Good Practices checklist (Dummy baselines, stratified splits, scaler fit on Train only, and CV tuning).",
       2: "Here we state our official hypothesis submitted to the professors: investigating how daily media habits and neuro-fatigue markers predict cognitive decay tiers via Logistic Regression, and predicting continuous attention retention percentage via regularized linear and polynomial regression. We group all 20 clean features into X and reserve the conceptual causal vs. fatigue distinction for our ablation study. We also disclose that the Kaggle dataset was synthesized via differential equations.",
-      3: "During Phase 3 (Explore), our key finding was platform invariance: attention retention is practically identical across TikTok (52.1%), Reels (52.4%), Shorts (52.7%), and Spotlight (52.0%). Also, following Good Practices, we keep heavy-usage outliers because they represent acute burnout, which is why we evaluate regression with MAE alongside R².",
+      3: "During Phase 3 (Explore), we noticed a key insight: daily watch hours are practically identical across apps (3.15–3.25 h/day), yet average retention drops sharply from YouTube Shorts (64.2%) and Reels (59.3%) to TikTok (52.4%) and Snapchat Spotlight (49.2%) because average swiping velocity more than doubles (4.1 to 9.2 swipes/min). Also, following Good Practices, we keep heavy-usage outliers because they represent acute burnout, which is why we evaluate regression with MAE alongside R².",
       4: "For regression, we tested our second hypothesis: predicting continuous attention retention percentage (0–100%). Linear OLS/Ridge (P1/P4) achieved R² = 0.8857 (MAE 5.52%), while adding degree-2 polynomial features with Ridge regularization (P2/P4) jumped to R² = 0.9292 (MAE 4.49%), closely matched by a depth-7 Decision Tree Regressor (P9) at R² = 0.9282 (MAE 4.41%).",
       5: "For classification, we tested our first hypothesis using L2-regularized Logistic Regression (P3/P4), reaching 89.78% accuracy and 0.8854 Macro F1 compared to the 42.94% Dummy baseline. We then progressed through Linear & RBF SVMs (P8, 89.94%–90.33%), an Entropy Decision Tree (P9, 91.94%), and Random Forest (P10), peaking at 92.39% accuracy and 0.9129 Macro F1.",
       6: "In our ablation study, removing swipe velocity dropped Poly+Ridge R² from 0.9292 to 0.9231 (and Random Forest F1 from 0.9129 to 0.9027), while removing bedtime scrolling kept R² at 0.9292 (F1 = 0.9214). Also, causal habits alone achieve R² = 0.9276, while adding the 4 neuro-fatigue metrics boosts classification F1 from 0.8110 to 0.9129.",

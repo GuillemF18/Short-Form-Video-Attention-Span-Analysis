@@ -65,7 +65,7 @@ Starting from the **19 original columns** in `kaggle_data.csv`, we construct **2
 
 ### 3.2 Exploratory Findings
 - **Attention Retention %:** Mean $56.6\%$, median $61.1\%$, range $5.3\%–100.0\%$.
-- **Platform Invariance:** Cross-platform retention is essentially identical across TikTok ($52.1\%$), Instagram Reels ($52.4\%$), YouTube Shorts ($52.7\%$), and Snapchat Spotlight ($52.0\%$).
+- **Platform Differences & Swipe Pacing:** Daily screen duration is virtually uniform across platforms ($3.15–3.25\text{ h/day}$), yet mean attention retention drops sharply from **YouTube Shorts ($64.2\%$, $4.09\text{ swipes/min}$)** and **Instagram Reels ($59.3\%$, $5.73\text{ swipes/min}$)** down to **TikTok ($52.4\%$, $7.67\text{ swipes/min}$)** and **Snapchat Spotlight ($49.2\%$, $9.16\text{ swipes/min}$)** — confirming that platform-specific swipe velocity drives cognitive decay even at equal watch hours.
 
 ---
 

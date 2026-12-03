@@ -30,7 +30,7 @@ We formulate our investigation around the core hypothesis presented to the cours
 * **Initial Exploration Findings:**
   * **Continuous Target (`attention_retention_pct`):** Mean attention retention is $56.6\%$ (median: $61.1\%$, range: $5.3\%$ to $100\%$).
   * **Imbalanced Classification Target (`cognitive_decay_tier`):** Normal Focus ($42.9\%$), Mild Strain ($40.9\%$), Severe Fragmentation ($15.1\%$), Acute Burnout ($1.2\%$).
-  * **Platform Invariance:** Cross-platform averages are virtually identical across TikTok ($52.1\%$), IG Reels ($52.4\%$), YT Shorts ($52.7\%$), and Snapchat Spotlight ($52.0\%$).
+  * **Platform Differences & Swipe Velocity:** Daily hours are practically identical across apps ($3.15–3.25\text{ h/day}$), yet average attention retention drops markedly from **YouTube Shorts ($64.2\%$)** and **Instagram Reels ($59.3\%$)** to **TikTok ($52.4\%$)** and **Snapchat Spotlight ($49.2\%$)** — driven by higher swiping speed ($4.09 \to 5.73 \to 7.67 \to 9.16\text{ swipes/min}$).
 
 ### Point 3: Data Cleaning, Input/Target Organization (`X` vs `Y`) & Split (*Good Practices*)
 Starting from the **19 original columns** in `kaggle_data.csv`, we build **20 numeric input features (`X`)** and separate our **2 prediction targets (`Y`)**:
