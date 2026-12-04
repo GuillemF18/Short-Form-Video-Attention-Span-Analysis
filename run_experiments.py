@@ -444,16 +444,11 @@ def main():
     plt.tight_layout()
     save_fig(fig, 'fig3_platform_comparison.png')
 
-    # FIG 4: Correlation Matrix Heatmap
-    corr_cols = [
-        'daily_short_form_hours', 'avg_clip_duration_sec', 'swipes_per_minute',
-        'bedtime_scroll_min', 'total_sleep_hours', 'total_screen_time_hours',
-        'working_memory_score', 'task_switch_latency_sec', 'brain_fog_score',
-        'dopamine_burnout_index', 'attention_retention_pct'
-    ]
-    plt.figure(figsize=(10, 8))
-    sns.heatmap(df[corr_cols].corr(), annot=True, fmt='.2f', cmap='coolwarm', vmin=-1, vmax=1, square=True)
-    plt.title('Correlation Matrix (Habits & Fatigue vs. Attention Retention)', fontsize=13, fontweight='bold', pad=10)
+    # FIG 4: Correlation Matrix Heatmap (all 15 non-binary features in X + target)
+    corr_cols = feature_cols + ['attention_retention_pct']
+    plt.figure(figsize=(13.5, 10.5))
+    sns.heatmap(df_clean[corr_cols].corr(), annot=True, fmt='.2f', annot_kws={'size': 8}, cmap='coolwarm', vmin=-1, vmax=1, square=True)
+    plt.title('Correlation Matrix (All 15 Non-Binary Features in X + Attention Retention)', fontsize=13, fontweight='bold', pad=12)
     plt.tight_layout()
     save_fig(plt.gcf(), 'fig4_correlation_matrix.png')
 
