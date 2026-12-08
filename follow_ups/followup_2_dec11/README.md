@@ -7,12 +7,12 @@
 ## Models Chosen for This Deliverable vs. Final Conclusions Notebook
 **Implemented in this Follow-Up #2 deliverable** (classifying `cognitive_decay_tier`, 4 tiers):
 * **Sanity Baseline (*Good Practices*):** `DummyClassifier(strategy='most_frequent')`
-* **Logistic Regression (`P3`/`P4`):** L2-regularized multi-class classifier
-* **Support Vector Machine (`P8`):** `SVC` with `linear` and `rbf` kernels
-* **Random Forest (`P10`):** 100-tree ensemble classifier (`criterion='entropy'`) + Feature Importances
+* **Logistic Regression:** L2-regularized multi-class classifier
+* **Support Vector Machine:** `SVC` with `linear` and `rbf` kernels
+* **Random Forest:** 100-tree ensemble classifier (`criterion='entropy'`) + Feature Importances
 
 **Reserved for the Final Conclusions deliverable:**
-* **`VotingClassifier` (`P10` — Soft vs Hard Voting):** Combines our tuned base classifiers (`LogisticRegression`, `SVC(probability=True)`, and `RandomForestClassifier`) once each model has been tuned and evaluated individually here.
+* **`VotingClassifier` (Soft vs Hard Voting):** Combines our tuned base classifiers (`LogisticRegression`, `SVC(probability=True)`, and `RandomForestClassifier`) once each model has been tuned and evaluated individually here.
 * **Ablation Studies:** Systematic feature-subset experiments (`Full 20` vs `Causal Habits Only 16` vs `Neuro-Fatigue Only 4`, and `Without Swipe Velocity` vs `Without Bedtime Scroll`).
 
 ---
@@ -26,17 +26,17 @@
 ## 2. How Each Teacher Requirement Is Addressed
 
 ### Preliminary Model Implementation & Baseline Results
-We established a `DummyClassifier(strategy='most_frequent')` baseline (`42.94%` Accuracy, `0.1502` Macro F1) on the held-out 20% stratified test set (`N = 1,800`, `20` standardized features fit on Train only, `RANDOM_SEED = 42`) to guard against the **Accuracy Paradox** on the `1.17%` `Acute` minority tier, then evaluated untuned defaults:
-* **Logistic Regression (`C=1.0`, `P3`):** `89.39%` Accuracy | `0.8621` Macro F1
-* **SVM Linear (`C=1.0`, `P8`):** `89.50%` Accuracy | `0.8753` Macro F1
-* **SVM RBF (`C=1.0`, `P8`):** `89.44%` Accuracy | `0.8285` Macro F1
-* **Random Forest (`100 trees`, defaults, `P10`):** `92.67%` Accuracy | `0.9268` Macro F1
+Using the **20 input features (`X`)** (`12` original numeric + `3` engineered + `5` one-hot binary columns) and stratified 80/20 split (`StandardScaler` fit on Train only, `N_test = 1,800`, `RANDOM_SEED = 42`), we established a `DummyClassifier(strategy='most_frequent')` baseline (`42.94%` Accuracy, `0.1502` Macro F1) to guard against the **Accuracy Paradox** on the `1.17%` `Acute` minority tier, then evaluated untuned defaults:
+* **Logistic Regression (`C=1.0`):** `89.39%` Accuracy | `0.8621` Macro F1
+* **SVM Linear (`C=1.0`):** `89.50%` Accuracy | `0.8753` Macro F1
+* **SVM RBF (`C=1.0`):** `89.44%` Accuracy | `0.8285` Macro F1
+* **Random Forest (`100 trees`, defaults):** `92.67%` Accuracy | `0.9268` Macro F1
 
 ### Metaparameter Exploration (Strictly on Train via CV, `scoring='f1_macro'`)
-* **Logistic Regression (`P4`):** 5-fold CV curve across $C \in [0.001, 100.0]$ selected $C = 100.0$ (CV Macro F1 `0.9086` → Test `89.72%` Accuracy, `0.8690` Macro F1).
-* **SVM Linear (`P8`):** 3-fold `GridSearchCV` across $C \in [0.1, 10.0]$ selected $C = 5.0$ (CV Macro F1 `0.9052` → Test `89.94%` Accuracy, `0.8874` Macro F1).
-* **SVM RBF (`P8`):** 3-fold `GridSearchCV` across $C \in [0.5, 10.0]$ and $\gamma \in [\text{'scale'}, 0.01, 0.05, 0.1]$ selected $C = 5.0, \gamma = 0.01$ (CV Macro F1 `0.8739` → Test `89.61%` Accuracy, `0.8379` Macro F1).
-* **Random Forest (`P10`):** 3-fold `GridSearchCV` across `max_depth` $\in [6, 10, 14, \text{None}]$ and `min_samples_leaf` $\in [1, 3, 5]$ selected **`max_depth = 14, min_samples_leaf = 3`** (CV Macro F1 `0.9297` → Test **`93.06%` Accuracy, `0.9246` Macro F1**).
+* **Logistic Regression:** 5-fold CV curve across $C \in [0.001, 100.0]$ selected $C = 100.0$ (CV Macro F1 `0.9086` → Test `89.72%` Accuracy, `0.8690` Macro F1).
+* **SVM Linear:** 3-fold `GridSearchCV` across $C \in [0.1, 10.0]$ selected $C = 5.0$ (CV Macro F1 `0.9052` → Test `89.94%` Accuracy, `0.8874` Macro F1).
+* **SVM RBF:** 3-fold `GridSearchCV` across $C \in [0.5, 10.0]$ and $\gamma \in [\text{'scale'}, 0.01, 0.05, 0.1]$ selected $C = 5.0, \gamma = 0.01$ (CV Macro F1 `0.8739` → Test `89.61%` Accuracy, `0.8379` Macro F1).
+* **Random Forest:** 3-fold `GridSearchCV` across `max_depth` $\in [6, 10, 14, \text{None}]$ and `min_samples_leaf` $\in [1, 3, 5]$ selected **`max_depth = 14, min_samples_leaf = 3`** (CV Macro F1 `0.9297` → Test **`93.06%` Accuracy, `0.9246` Macro F1**).
 
 ### Critical Analysis & Appraisal — *Do Our Results Make Sense?*
 * **Ordinal Safety (`0` Catastrophic Errors):** Across all tuned models, **`0 / 1,800`** errors jump two or more tiers (`1,615/1,800` exact for LogReg, `1,619/1,800` for SVM Linear, `1,613/1,800` for SVM RBF, and **`1,675/1,800` exact for Random Forest**).
@@ -50,13 +50,13 @@ With every individual classifier tuned and evaluated, the Final Conclusions note
 
 ## 3. Benchmark Table (Follow-Up #2 Chosen Models)
 
-| Model | Practical | Test Accuracy (%) | Test Macro F1 | Acute Precision / Recall (`21` cases) |
-|---|---|---|---|---|
-| **Dummy Baseline (Most Freq)** | Good Practices | 42.94% | 0.1502 | 0.00 / 0.00 (0 / 21) |
-| **Logistic Regression (`C=100.0`)** | P3 / P4 | 89.72% | 0.8690 | 0.81 / 0.81 (17 / 21) |
-| **SVM Linear (`C=5.0`)** | P8 | 89.94% | 0.8874 | 0.90 / 0.86 (18 / 21) |
-| **SVM RBF (`C=5.0, gamma=0.01`)** | P8 | 89.61% | 0.8379 | 0.76 / 0.62 (13 / 21) |
-| **Random Forest (`depth=14, leaf=3`)** | P10 | **93.06%** | **0.9246** | **1.00 / 0.86 (18 / 21)** |
+| Model | Test Accuracy (%) | Test Macro F1 | Acute Precision / Recall (`21` cases) |
+|---|---|---|---|
+| **Dummy Baseline (Most Freq)** | 42.94% | 0.1502 | 0.00 / 0.00 (0 / 21) |
+| **Logistic Regression (`C=100.0`)** | 89.72% | 0.8690 | 0.81 / 0.81 (17 / 21) |
+| **SVM Linear (`C=5.0`)** | 89.94% | 0.8874 | 0.90 / 0.86 (18 / 21) |
+| **SVM RBF (`C=5.0, gamma=0.01`)** | 89.61% | 0.8379 | 0.76 / 0.62 (13 / 21) |
+| **Random Forest (`depth=14, leaf=3`)** | **93.06%** | **0.9246** | **1.00 / 0.86 (18 / 21)** |
 
 ---
 
