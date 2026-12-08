@@ -106,13 +106,9 @@ def main():
     for d in dirs:
         os.makedirs(d, exist_ok=True)
 
-    # Clear stale models and stale figures
+    # Clear stale models
     for old_m in glob.glob('final_project/models/*.joblib'):
         os.remove(old_m)
-
-    df_clean.to_csv('final_project/data/cleaned_engineered_data.csv', index=False)
-    df_clean.to_csv('follow_ups/followup_1_dec4/data/cleaned_engineered_data.csv', index=False)
-    df_clean.to_csv('follow_ups/followup_2_dec11/data/cleaned_engineered_data.csv', index=False)
 
     tier_order = [
         'Normal / Intact Focus',
@@ -134,8 +130,13 @@ def main():
         'dopamine_burnout_index', 'daily_estimated_swipes',
         'bedtime_scroll_hours', 'short_form_ratio'
     ]
-    df_encoded = pd.get_dummies(df_clean, columns=['primary_platform', 'gender'], drop_first=True)
+    df_encoded = pd.get_dummies(df_clean, columns=['primary_platform', 'gender'], drop_first=True, dtype=int)
     all_features = feature_cols + [c for c in df_encoded.columns if c.startswith('primary_platform_') or c.startswith('gender_')]
+
+    df_prepared = df_encoded[all_features + ['attention_retention_pct', 'cognitive_decay_tier']]
+    df_prepared.to_csv('final_project/data/cleaned_engineered_data.csv', index=False)
+    df_prepared.to_csv('follow_ups/followup_1_dec4/data/cleaned_engineered_data.csv', index=False)
+    df_prepared.to_csv('follow_ups/followup_2_dec11/data/cleaned_engineered_data.csv', index=False)
 
     X = df_encoded[all_features].values
     y_reg = df_encoded['attention_retention_pct'].values

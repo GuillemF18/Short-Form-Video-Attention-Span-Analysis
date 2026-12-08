@@ -26,7 +26,7 @@
 ## 2. How Each Teacher Requirement Is Addressed
 
 ### Preliminary Model Implementation & Baseline Results
-Using the **20 input features (`X`)** (`12` original numeric + `3` engineered + `5` one-hot binary columns) and stratified 80/20 split (`StandardScaler` fit on Train only, `N_test = 1,800`, `RANDOM_SEED = 42`), we established a `DummyClassifier(strategy='most_frequent')` baseline (`42.94%` Accuracy, `0.1502` Macro F1) to guard against the **Accuracy Paradox** on the `1.17%` `Acute` minority tier, then evaluated untuned defaults:
+Loading the already-prepared dataset exported from Follow-Up #1 (`data/cleaned_engineered_data.csv`, containing the **`20` ready-to-model input features `X`** — `12` original numeric + `3` engineered + `5` one-hot binary columns — alongside the targets), we apply the stratified 80/20 split and `StandardScaler` fit on Train only (`N_test = 1,800`, `RANDOM_SEED = 42`). We first established a `DummyClassifier(strategy='most_frequent')` baseline (`42.94%` Accuracy, `0.1502` Macro F1) to guard against the **Accuracy Paradox** on the `1.17%` `Acute` minority tier, then evaluated untuned defaults:
 * **Logistic Regression (`C=1.0`):** `89.39%` Accuracy | `0.8621` Macro F1
 * **SVM Linear (`C=1.0`):** `89.50%` Accuracy | `0.8753` Macro F1
 * **SVM RBF (`C=1.0`):** `89.44%` Accuracy | `0.8285` Macro F1
