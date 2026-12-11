@@ -27,7 +27,7 @@
 
 ### Preliminary Model Implementation & Baseline Results
 Loading the already-prepared dataset exported from Follow-Up #1 (`data/cleaned_engineered_data.csv`, containing the **`20` ready-to-model input features `X`** — `12` original numeric + `3` engineered + `5` one-hot binary columns — alongside the targets), we apply the stratified 80/20 split and `StandardScaler` fit on Train only (`N_test = 1,800`, `RANDOM_SEED = 42`). To guard against the **Accuracy Paradox** on the `1.17%` `Acute` minority tier, we evaluate every classifier with **`Macro F1`** and per-class metrics alongside `Accuracy`, and use `DummyClassifier(strategy='most_frequent')` as a blind **sanity floor** (`42.94%` Accuracy, `0.1502` Macro F1) exposing how much Accuracy is gained by guessing the majority class alone, before checking untuned defaults:
-* **Logistic Regression (`C=1.0`):** `89.39%` Accuracy | `0.8621` Macro F1
+* **Logistic Regression (`C=1.0`):** `89.50%` Accuracy | `0.8630` Macro F1
 * **SVM RBF (`C=1.0`):** `89.44%` Accuracy | `0.8285` Macro F1
 * **Random Forest (`100 trees`, defaults):** `92.67%` Accuracy | `0.9268` Macro F1
 
