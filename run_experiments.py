@@ -1,21 +1,18 @@
 """
 run_experiments.py
 ==================
-Clean, student-level Machine Learning pipeline applying 5 core algorithms
-practiced in laboratory sessions P1 through P10 plus Good Practices guidelines.
+Reproducible end-to-end Machine Learning pipeline for:
+"Short-Form Media Habits & Cognitive Performance"
 
-5 Core Algorithms:
-1. Regularized Linear & Polynomial Regression [P1, P2, P4] (LinearRegression, PolynomialFeatures, Ridge)
-2. Logistic Regression [P3, P4] (LogisticRegression with L2 penalty)
-3. Support Vector Machine [P8] (SVC with Linear & RBF kernels)
-4. Decision Tree [P9] (DecisionTreeClassifier & DecisionTreeRegressor with depth pruning)
-5. Random Forest [P10] (RandomForestClassifier + feature importances & ablation)
+Selected Classification Models (Target: cognitive_decay_tier, 4 ordinal tiers):
+- Sanity Baseline: DummyClassifier(strategy='most_frequent')
+1. Logistic Regression (L2-regularized multi-class classifier)
+2. Support Vector Machine (SVC with RBF kernel)
+3. Random Forest Classifier (100 trees, criterion='entropy')
+4. Voting Classifier Ensemble (Hard Voting vs Soft Voting combining 1, 2, 3)
 
-Good Practices Applied:
-- Fixed RANDOM_SEED = 42, early 80/20 stratified split, StandardScaler fit on Train only.
-- DummyRegressor & DummyClassifier sanity baselines.
-- Hyperparameters tuned via 5-fold GridSearchCV on Train only (Test kept untouched until final evaluation).
-- MAE reported alongside R2 because extreme-usage outliers are retained.
+Followed by Interpretability (LogReg multicollinearity check + Random Forest Feature Importances)
+and Systematic Ablation Studies (Causal Habits vs Neuro-Fatigue & Pacing Velocity).
 """
 
 import os
@@ -30,16 +27,14 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import joblib
 
-from sklearn.dummy import DummyRegressor, DummyClassifier
-from sklearn.model_selection import train_test_split, GridSearchCV, cross_val_score
-from sklearn.preprocessing import StandardScaler, PolynomialFeatures
-from sklearn.linear_model import LinearRegression, Ridge, LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.metrics import (
-    mean_absolute_error, r2_score,
-    accuracy_score, f1_score, confusion_matrix
+    accuracy_score, f1_score, classification_report, confusion_matrix
 )
 
 RANDOM_SEED = 42
@@ -51,22 +46,8 @@ plt.rcParams['axes.linewidth'] = 0.8
 
 
 def save_fig(fig, filename):
-    """
-    Routes figures strictly according to milestone scope:
-    - fig1 to fig5: Milestone 1 (Explore) -> followup_1_dec4 + final_project
-    - fig6 to fig10: Milestone 2 (Model & iNterpret) -> followup_2_dec11 + final_project
-    """
-    destinations = [
-        'final_project/figures',
-        'final_project/presentation/assets'
-    ]
-    num = int(filename.split('_')[0].replace('fig', ''))
-    if num <= 5:
-        destinations.append('follow_ups/followup_1_dec4/figures')
-    else:
-        destinations.append('follow_ups/followup_2_dec11/figures')
-
-    for d in destinations:
+    """Saves figures to final_project/figures and presentation/assets."""
+    for d in ['final_project/figures', 'final_project/presentation/assets']:
         os.makedirs(d, exist_ok=True)
         fig.savefig(os.path.join(d, filename), dpi=180)
     plt.close(fig)
@@ -75,53 +56,21 @@ def save_fig(fig, filename):
 def main():
     print("=============================================================")
     print("ML Project: Short-Form Media & Cognitive Performance")
-    print("5 Core Practical Algorithms (P1 - P10) + Good Practices")
+    print("Classification + Voting Ensemble (Hard vs Soft) + Ablation")
     print("=============================================================\n")
 
-    # 1. Load Data
+    # 1. Load Raw Data
     df = pd.read_csv('data/kaggle_data.csv')
     print(f"[1] Loaded dataset: {df.shape[0]} rows, {df.shape[1]} columns")
-
-    # 2. Scrub & Feature Engineering (P1 & P2)
     print("    Missing values found:", int(df.isnull().sum().sum()))
     print("    Duplicate participant IDs:", int(df.duplicated(subset=['participant_id']).sum()))
 
+    # 2. Scrub & Feature Engineering (19 raw -> 20 X + 2 Y)
     df_clean = df.copy()
     df_clean['daily_estimated_swipes'] = df_clean['swipes_per_minute'] * (df_clean['daily_short_form_hours'] * 60.0)
     df_clean['bedtime_scroll_hours'] = df_clean['bedtime_scroll_min'] / 60.0
     df_clean['short_form_ratio'] = df_clean['daily_short_form_hours'] / (df_clean['total_screen_time_hours'] + 1e-5)
 
-    # Ensure output directories exist
-    dirs = [
-        'data',
-        'follow_ups/followup_1_dec4/data',
-        'follow_ups/followup_1_dec4/figures',
-        'follow_ups/followup_2_dec11/data',
-        'follow_ups/followup_2_dec11/figures',
-        'final_project/data',
-        'final_project/figures',
-        'final_project/presentation/assets',
-        'final_project/models'
-    ]
-    for d in dirs:
-        os.makedirs(d, exist_ok=True)
-
-    # Clear stale models
-    for old_m in glob.glob('final_project/models/*.joblib'):
-        os.remove(old_m)
-
-    tier_order = [
-        'Normal / Intact Focus',
-        'Mild Attentional Strain',
-        'Severe Focus Fragmentation',
-        'Acute Brain Rot / Executive Burnout'
-    ]
-    tier_counts = df['cognitive_decay_tier'].value_counts().reindex(tier_order).to_dict()
-    print("    Class distribution:", tier_counts)
-
-    # 3. Feature Selection & Early Stratified Split (Good Practices)
-    # 20 clean input features: bedtime_scroll_min replaced by bedtime_scroll_hours;
-    # participant_id, sustained_attention_span_sec (leakage), and targets excluded from X.
     feature_cols = [
         'age', 'daily_short_form_hours', 'avg_clip_duration_sec',
         'swipes_per_minute', 'scroll_sessions_day',
@@ -133,194 +82,148 @@ def main():
     df_encoded = pd.get_dummies(df_clean, columns=['primary_platform', 'gender'], drop_first=True, dtype=int)
     all_features = feature_cols + [c for c in df_encoded.columns if c.startswith('primary_platform_') or c.startswith('gender_')]
 
+    os.makedirs('data', exist_ok=True)
+    os.makedirs('final_project/models', exist_ok=True)
+
+    # Clear stale models and obsolete figures
+    for old_m in glob.glob('final_project/models/*.joblib'):
+        os.remove(old_m)
+    for stale_fig in ['fig5_attention_decay_curve.png', 'fig10_decision_tree.png', 'fig9_ablation_study.png']:
+        for folder in ['final_project/figures', 'final_project/presentation/assets']:
+            p = os.path.join(folder, stale_fig)
+            if os.path.exists(p):
+                os.remove(p)
+
     df_prepared = df_encoded[all_features + ['attention_retention_pct', 'cognitive_decay_tier']]
-    df_prepared.to_csv('final_project/data/cleaned_engineered_data.csv', index=False)
-    df_prepared.to_csv('follow_ups/followup_1_dec4/data/cleaned_engineered_data.csv', index=False)
-    df_prepared.to_csv('follow_ups/followup_2_dec11/data/cleaned_engineered_data.csv', index=False)
+    df_prepared.to_csv('data/cleaned_engineered_data.csv', index=False)
+    print(f"    Saved prepared matrix ({df_prepared.shape[0]} x {df_prepared.shape[1]}) to data/cleaned_engineered_data.csv")
 
-    X = df_encoded[all_features].values
-    y_reg = df_encoded['attention_retention_pct'].values
-    y_clf = df_encoded['cognitive_decay_tier'].values
+    tier_order = [
+        'Normal / Intact Focus',
+        'Mild Attentional Strain',
+        'Severe Focus Fragmentation',
+        'Acute Brain Rot / Executive Burnout'
+    ]
+    short_tiers = ['Normal', 'Mild', 'Severe', 'Acute']
+    tier_counts = df['cognitive_decay_tier'].value_counts().reindex(tier_order).to_dict()
+    print("    Class distribution:", tier_counts)
 
-    X_train_raw, X_test_raw, y_reg_train, y_reg_test, y_clf_train, y_clf_test = train_test_split(
-        X, y_reg, y_clf, test_size=0.2, random_state=RANDOM_SEED, stratify=y_clf
+    # 3. Stratified Split & StandardScaler fit on Train only
+    X = df_prepared[all_features].values
+    y_clf = df_prepared['cognitive_decay_tier'].values
+
+    X_train_raw, X_test_raw, y_train, y_test = train_test_split(
+        X, y_clf, test_size=0.2, random_state=RANDOM_SEED, stratify=y_clf
     )
-
-    # StandardScaler fit on Train only
     scaler = StandardScaler()
     X_train = scaler.fit_transform(X_train_raw)
     X_test = scaler.transform(X_test_raw)
-    print(f"\n[3] Stratified Split: Train = {X_train.shape[0]}, Test = {X_test.shape[0]}, Features = {len(all_features)}")
+    print(f"\n[2] Stratified Split: Train = {X_train.shape[0]}, Test = {X_test.shape[0]}, Features = {len(all_features)}")
 
     # =============================================================
-    # REGRESSION MODELS (Target: attention_retention_pct %)
+    # BASE MODELS + METAPARAMETER TUNING ON TRAIN ONLY
     # =============================================================
-    print("\n--- Regression Models (Target: attention_retention_pct %) ---")
-    reg_results = {}
-
-    # 0. Dummy Baseline
-    dummy_reg = DummyRegressor(strategy='mean').fit(X_train, y_reg_train)
-    dummy_r_pred = dummy_reg.predict(X_test)
-    reg_results['Dummy Baseline (Mean)'] = {
-        'Test R2': round(float(r2_score(y_reg_test, dummy_r_pred)), 4),
-        'Test MAE (%)': round(float(mean_absolute_error(y_reg_test, dummy_r_pred)), 2)
-    }
-
-    # 1a. Linear Regression OLS [P1/P2]
-    lr = LinearRegression().fit(X_train, y_reg_train)
-    lr_pred = lr.predict(X_test)
-    reg_results['Linear Regression (OLS) [P1/P2]'] = {
-        'Test R2': round(float(r2_score(y_reg_test, lr_pred)), 4),
-        'Test MAE (%)': round(float(mean_absolute_error(y_reg_test, lr_pred)), 2)
-    }
-
-    # 1b. Ridge Regression (L2) tuned via 5-fold CV on Train [P4]
-    ridge_cv = GridSearchCV(
-        Ridge(), {'alpha': [0.1, 1.0, 10.0, 50.0, 100.0]},
-        cv=5, scoring='neg_mean_absolute_error'
-    ).fit(X_train, y_reg_train)
-    best_ridge = ridge_cv.best_estimator_
-    ridge_pred = best_ridge.predict(X_test)
-    reg_results[f"Ridge Linear (alpha={ridge_cv.best_params_['alpha']}) [P4]"] = {
-        'Test R2': round(float(r2_score(y_reg_test, ridge_pred)), 4),
-        'Test MAE (%)': round(float(mean_absolute_error(y_reg_test, ridge_pred)), 2)
-    }
-
-    # 1c. Polynomial Regression (deg 2) [P2]
-    poly = PolynomialFeatures(degree=2, include_bias=False)
-    X_train_poly = poly.fit_transform(X_train)
-    X_test_poly = poly.transform(X_test)
-
-    poly_ols = LinearRegression().fit(X_train_poly, y_reg_train)
-    poly_ols_pred = poly_ols.predict(X_test_poly)
-    reg_results['Polynomial Regression (deg 2) [P2]'] = {
-        'Test R2': round(float(r2_score(y_reg_test, poly_ols_pred)), 4),
-        'Test MAE (%)': round(float(mean_absolute_error(y_reg_test, poly_ols_pred)), 2)
-    }
-
-    # 1d. Regularized Polynomial (deg 2 + Ridge L2) tuned via 5-fold CV on Train [P2/P4]
-    poly_ridge_cv = GridSearchCV(
-        Ridge(), {'alpha': [1.0, 10.0, 50.0, 100.0, 500.0]},
-        cv=5, scoring='neg_mean_absolute_error'
-    ).fit(X_train_poly, y_reg_train)
-    best_poly_ridge = poly_ridge_cv.best_estimator_
-    poly_ridge_pred = best_poly_ridge.predict(X_test_poly)
-    reg_results[f"Poly deg 2 + Ridge (alpha={poly_ridge_cv.best_params_['alpha']}) [P2/P4]"] = {
-        'Test R2': round(float(r2_score(y_reg_test, poly_ridge_pred)), 4),
-        'Test MAE (%)': round(float(mean_absolute_error(y_reg_test, poly_ridge_pred)), 2)
-    }
-
-    # 4a. Decision Tree Regressor (depth tuned via 5-fold CV on Train) [P9]
-    dt_reg_cv = GridSearchCV(
-        DecisionTreeRegressor(random_state=RANDOM_SEED),
-        {'max_depth': [3, 5, 7, 9], 'min_samples_leaf': [10, 20]},
-        cv=5, scoring='neg_mean_absolute_error'
-    ).fit(X_train, y_reg_train)
-    best_dt_reg = dt_reg_cv.best_estimator_
-    dt_reg_pred = best_dt_reg.predict(X_test)
-    reg_results[f"Decision Tree Reg (depth={dt_reg_cv.best_params_['max_depth']}) [P9]"] = {
-        'Test R2': round(float(r2_score(y_reg_test, dt_reg_pred)), 4),
-        'Test MAE (%)': round(float(mean_absolute_error(y_reg_test, dt_reg_pred)), 2)
-    }
-
-    for k, v in reg_results.items():
-        print(f"  {k:<44} -> Test R2: {v['Test R2']:.4f} | MAE: {v['Test MAE (%)']:.2f}%")
-
-    # =============================================================
-    # CLASSIFICATION MODELS (Target: cognitive_decay_tier)
-    # =============================================================
-    print("\n--- Classification Models (Target: cognitive_decay_tier) ---")
+    print("\n--- Tuning Base Classifiers (CV scoring='f1_macro' on Train) ---")
     clf_results = {}
 
-    # 0. Dummy Baseline
-    dummy_clf = DummyClassifier(strategy='most_frequent').fit(X_train, y_clf_train)
-    dummy_c_pred = dummy_clf.predict(X_test)
+    # 0. Dummy Sanity Floor
+    dummy_clf = DummyClassifier(strategy='most_frequent').fit(X_train, y_train)
+    dummy_pred = dummy_clf.predict(X_test)
     clf_results['Dummy Baseline (Most Freq)'] = {
-        'Accuracy': round(float(accuracy_score(y_clf_test, dummy_c_pred)), 4),
-        'Macro F1': round(float(f1_score(y_clf_test, dummy_c_pred, average='macro')), 4)
+        'Accuracy': round(float(accuracy_score(y_test, dummy_pred)), 4),
+        'Macro F1': round(float(f1_score(y_test, dummy_pred, average='macro')), 4),
+        'Acute Recall': 0.0
     }
 
-    # 2. Logistic Regression (L2 regularized, C tuned via 5-fold CV on Train) [P3/P4]
-    lr_clf_cv = GridSearchCV(
+    # 1. Logistic Regression (L2)
+    c_grid_lr = [0.001, 0.01, 0.1, 0.5, 1.0, 5.0, 10.0, 50.0, 100.0]
+    lr_cv = GridSearchCV(
         LogisticRegression(penalty='l2', max_iter=2000, random_state=RANDOM_SEED),
-        {'C': [0.1, 1.0, 10.0]},
-        cv=5, scoring='f1_macro'
-    ).fit(X_train, y_clf_train)
-    log_reg = lr_clf_cv.best_estimator_
-    log_pred = log_reg.predict(X_test)
-    clf_results[f"Logistic Regression (C={lr_clf_cv.best_params_['C']}) [P3/P4]"] = {
-        'Accuracy': round(float(accuracy_score(y_clf_test, log_pred)), 4),
-        'Macro F1': round(float(f1_score(y_clf_test, log_pred, average='macro')), 4)
-    }
+        {'C': c_grid_lr}, cv=5, scoring='f1_macro', return_train_score=True
+    ).fit(X_train, y_train)
+    best_lr = lr_cv.best_estimator_
+    lr_pred = best_lr.predict(X_test)
 
-    # 3a. Support Vector Machine - Linear Kernel [P8]
-    svc_lin_cv = GridSearchCV(
-        SVC(kernel='linear', random_state=RANDOM_SEED),
-        {'C': [0.5, 1.0, 5.0]},
-        cv=3, scoring='f1_macro'
-    ).fit(X_train, y_clf_train)
-    svc_lin = svc_lin_cv.best_estimator_
-    svc_lin_pred = svc_lin.predict(X_test)
-    clf_results[f"SVM Linear (C={svc_lin_cv.best_params_['C']}) [P8]"] = {
-        'Accuracy': round(float(accuracy_score(y_clf_test, svc_lin_pred)), 4),
-        'Macro F1': round(float(f1_score(y_clf_test, svc_lin_pred, average='macro')), 4)
-    }
-
-    # 3b. Support Vector Machine - RBF Kernel [P8]
+    # 2. Support Vector Machine (RBF) — tune fast without probability=True, then enable probability=True only for Soft Voting
     svc_rbf_cv = GridSearchCV(
         SVC(kernel='rbf', random_state=RANDOM_SEED),
-        {'C': [1.0, 5.0, 10.0]},
+        {'C': [0.5, 1.0, 5.0, 10.0], 'gamma': ['scale', 0.01, 0.05, 0.1]},
         cv=3, scoring='f1_macro'
-    ).fit(X_train, y_clf_train)
-    svc_rbf = svc_rbf_cv.best_estimator_
-    svc_rbf_pred = svc_rbf.predict(X_test)
-    clf_results[f"SVM RBF (C={svc_rbf_cv.best_params_['C']}) [P8]"] = {
-        'Accuracy': round(float(accuracy_score(y_clf_test, svc_rbf_pred)), 4),
-        'Macro F1': round(float(f1_score(y_clf_test, svc_rbf_pred, average='macro')), 4)
-    }
+    ).fit(X_train, y_train)
+    best_svc_rbf = svc_rbf_cv.best_estimator_
+    svc_pred = best_svc_rbf.predict(X_test)
 
-    # 4b. Decision Tree Classifier (Entropy + max_depth tuned via 5-fold CV on Train) [P9]
-    tree_cv = GridSearchCV(
-        DecisionTreeClassifier(criterion='entropy', random_state=RANDOM_SEED),
-        {'max_depth': [3, 5, 7], 'min_samples_leaf': [10, 20]},
-        cv=5, scoring='f1_macro'
-    ).fit(X_train, y_clf_train)
-    tree_clf = tree_cv.best_estimator_
-    tree_pred = tree_clf.predict(X_test)
-    clf_results[f"Decision Tree (depth={tree_cv.best_params_['max_depth']}) [P9]"] = {
-        'Accuracy': round(float(accuracy_score(y_clf_test, tree_pred)), 4),
-        'Macro F1': round(float(f1_score(y_clf_test, tree_pred, average='macro')), 4)
-    }
+    # 3. Random Forest Classifier (100 trees, entropy)
+    rf_cv = GridSearchCV(
+        RandomForestClassifier(n_estimators=100, criterion='entropy', random_state=RANDOM_SEED),
+        {'max_depth': [6, 10, 14, None], 'min_samples_leaf': [1, 3, 5]},
+        cv=3, scoring='f1_macro'
+    ).fit(X_train, y_train)
+    best_rf = rf_cv.best_estimator_
+    rf_pred = best_rf.predict(X_test)
 
-    # 5. Random Forest Classifier [P10]
-    rf_clf = RandomForestClassifier(
-        n_estimators=100, criterion='entropy', max_depth=10, min_samples_leaf=5,
-        random_state=RANDOM_SEED
-    ).fit(X_train, y_clf_train)
-    rf_pred = rf_clf.predict(X_test)
-    clf_results['Random Forest Classifier [P10]'] = {
-        'Accuracy': round(float(accuracy_score(y_clf_test, rf_pred)), 4),
-        'Macro F1': round(float(f1_score(y_clf_test, rf_pred, average='macro')), 4)
-    }
+    # 4. Voting Classifier Ensemble (Hard vs Soft)
+    svc_prob_params = {**best_svc_rbf.get_params(), 'probability': True}
+    voting_hard = VotingClassifier(
+        estimators=[
+            ('lr', LogisticRegression(**best_lr.get_params())),
+            ('svc', SVC(**best_svc_rbf.get_params())),
+            ('rf', RandomForestClassifier(**best_rf.get_params()))
+        ],
+        voting='hard'
+    ).fit(X_train, y_train)
+    vhard_pred = voting_hard.predict(X_test)
+
+    voting_soft = VotingClassifier(
+        estimators=[
+            ('lr', LogisticRegression(**best_lr.get_params())),
+            ('svc', SVC(**svc_prob_params)),
+            ('rf', RandomForestClassifier(**best_rf.get_params()))
+        ],
+        voting='soft'
+    ).fit(X_train, y_train)
+    vsoft_pred = voting_soft.predict(X_test)
+
+    eval_map = [
+        (f"Logistic Regression (C={lr_cv.best_params_['C']})", lr_pred),
+        (f"SVM RBF (C={svc_rbf_cv.best_params_['C']}, gamma={svc_rbf_cv.best_params_['gamma']})", svc_pred),
+        (f"Random Forest (depth={rf_cv.best_params_['max_depth']}, leaf={rf_cv.best_params_['min_samples_leaf']})", rf_pred),
+        ("Voting Classifier (Hard)", vhard_pred),
+        ("Voting Classifier (Soft)", vsoft_pred),
+    ]
+
+    tier_idx = {t: i for i, t in enumerate(tier_order)}
+    acute_label = 'Acute Brain Rot / Executive Burnout'
+    confusion_matrices = {}
+    jump_errors = {}
+
+    for label, preds in eval_map:
+        rep = classification_report(y_test, preds, labels=tier_order, output_dict=True, zero_division=0)
+        diffs = np.abs([tier_idx[yt] - tier_idx[yp] for yt, yp in zip(y_test, preds)])
+        clf_results[label] = {
+            'Accuracy': round(float(accuracy_score(y_test, preds)), 4),
+            'Macro F1': round(float(f1_score(y_test, preds, average='macro')), 4),
+            'Acute Precision': round(float(rep[acute_label]['precision']), 4),
+            'Acute Recall': round(float(rep[acute_label]['recall']), 4),
+            'Acute F1': round(float(rep[acute_label]['f1-score']), 4)
+        }
+        confusion_matrices[label] = confusion_matrix(y_test, preds, labels=tier_order).tolist()
+        jump_errors[label] = {
+            'exact': int((diffs == 0).sum()),
+            'off_by_1': int((diffs == 1).sum()),
+            'off_by_2_plus': int((diffs >= 2).sum())
+        }
 
     for k, v in clf_results.items():
-        print(f"  {k:<44} -> Accuracy: {v['Accuracy']*100:.2f}% | Macro F1: {v['Macro F1']:.4f}")
+        print(f"  {k:<45} -> Acc: {v['Accuracy']*100:.2f}% | Macro F1: {v['Macro F1']:.4f} | Acute Recall: {v['Acute Recall']*100:.1f}%")
 
-    # Confusion matrices
-    clf_confusion_matrices = {
-        'Logistic Regression [P3/P4]': confusion_matrix(y_clf_test, log_pred, labels=tier_order).tolist(),
-        'Decision Tree [P9]': confusion_matrix(y_clf_test, tree_pred, labels=tier_order).tolist(),
-        'Random Forest Classifier [P10]': confusion_matrix(y_clf_test, rf_pred, labels=tier_order).tolist()
-    }
-
-    # Feature importances from Random Forest [P10]
-    rf_feat_imp = sorted(zip(all_features, rf_clf.feature_importances_), key=lambda x: x[1], reverse=True)
+    # Feature Importances from tuned Random Forest
+    rf_feat_imp = sorted(zip(all_features, best_rf.feature_importances_), key=lambda x: x[1], reverse=True)
 
     # =============================================================
-    # ABLATION STUDIES (Evaluating Causal Habits vs Fatigue Metrics)
-    # Using Poly+Ridge (Reg) and Random Forest (Clf) from our 5 algorithms
+    # ABLATION STUDIES (Using Best Random Forest & Soft Voting)
     # =============================================================
-    print("\n--- Ablation Studies (Full 20 vs. Causal Habits Only vs. Subsets) ---")
+    print("\n--- Ablation Studies (Feature Subsets) ---")
     fatigue_names = {'working_memory_score', 'task_switch_latency_sec', 'brain_fog_score', 'dopamine_burnout_index'}
     causal_habits_indices = [i for i, f in enumerate(all_features) if f not in fatigue_names]
     fatigue_only_indices = [i for i, f in enumerate(all_features) if f in fatigue_names]
@@ -337,32 +240,35 @@ def main():
 
     ablation_results = {}
     for name, indices in ablation_experiments.items():
-        poly_sub = PolynomialFeatures(degree=2, include_bias=False)
-        X_tr_sub_p = poly_sub.fit_transform(X_train[:, indices])
-        X_te_sub_p = poly_sub.transform(X_test[:, indices])
-        reg_sub = Ridge(alpha=poly_ridge_cv.best_params_['alpha']).fit(X_tr_sub_p, y_reg_train)
-        sub_r2 = r2_score(y_reg_test, reg_sub.predict(X_te_sub_p))
+        rf_sub = RandomForestClassifier(**best_rf.get_params()).fit(X_train[:, indices], y_train)
+        rf_sub_p = rf_sub.predict(X_test[:, indices])
 
-        clf_sub = RandomForestClassifier(n_estimators=100, criterion='entropy', max_depth=10, min_samples_leaf=5, random_state=RANDOM_SEED)
-        clf_sub.fit(X_train[:, indices], y_clf_train)
-        sub_f1 = f1_score(y_clf_test, clf_sub.predict(X_test[:, indices]), average='macro')
+        vs_sub = VotingClassifier(
+            estimators=[
+                ('lr', LogisticRegression(**best_lr.get_params())),
+                ('svc', SVC(**svc_prob_params)),
+                ('rf', RandomForestClassifier(**best_rf.get_params()))
+            ],
+            voting='soft'
+        ).fit(X_train[:, indices], y_train)
+        vs_sub_p = vs_sub.predict(X_test[:, indices])
 
         ablation_results[name] = {
-            'Regression R2': round(float(sub_r2), 4),
-            'Classification Macro F1': round(float(sub_f1), 4)
+            'RF Accuracy': round(float(accuracy_score(y_test, rf_sub_p)), 4),
+            'RF Macro F1': round(float(f1_score(y_test, rf_sub_p, average='macro')), 4),
+            'Soft Voting Accuracy': round(float(accuracy_score(y_test, vs_sub_p)), 4),
+            'Soft Voting Macro F1': round(float(f1_score(y_test, vs_sub_p, average='macro')), 4)
         }
-        print(f"  {name:<30} -> Reg R2 (Poly+Ridge): {sub_r2:.4f} | Clf Macro F1 (RF): {sub_f1:.4f}")
+        print(f"  {name:<26} -> RF F1: {ablation_results[name]['RF Macro F1']:.4f} | Soft Voting F1: {ablation_results[name]['Soft Voting Macro F1']:.4f}")
 
     # =============================================================
-    # SAVE MODELS & METRICS
+    # SAVE MODELS & METRICS JSON
     # =============================================================
-    joblib.dump(lr, 'final_project/models/reg_linear_regression.joblib')
-    joblib.dump(best_poly_ridge, 'final_project/models/reg_poly_ridge.joblib')
-    joblib.dump(best_dt_reg, 'final_project/models/reg_decision_tree.joblib')
-    joblib.dump(log_reg, 'final_project/models/clf_logistic_regression.joblib')
-    joblib.dump(svc_rbf, 'final_project/models/clf_svc_rbf.joblib')
-    joblib.dump(tree_clf, 'final_project/models/clf_decision_tree_pruned.joblib')
-    joblib.dump(rf_clf, 'final_project/models/clf_random_forest.joblib')
+    joblib.dump(best_lr, 'final_project/models/clf_logistic_regression.joblib')
+    joblib.dump(best_svc_rbf, 'final_project/models/clf_svc_rbf.joblib')
+    joblib.dump(best_rf, 'final_project/models/clf_random_forest.joblib')
+    joblib.dump(voting_hard, 'final_project/models/clf_voting_hard.joblib')
+    joblib.dump(voting_soft, 'final_project/models/clf_voting_soft.joblib')
 
     summary_data = {
         'metadata': {
@@ -371,45 +277,46 @@ def main():
             'n_features': int(len(all_features)),
             'train_size': int(X_train.shape[0]),
             'test_size': int(X_test.shape[0]),
-            'continuous_target': 'attention_retention_pct (%)',
-            'classification_target': 'cognitive_decay_tier (4 classes)'
+            'classification_target': 'cognitive_decay_tier (4 ordinal tiers)'
         },
-        'regression_benchmarks': reg_results,
+        'best_params': {
+            'logistic_regression': lr_cv.best_params_,
+            'svm_rbf': svc_rbf_cv.best_params_,
+            'random_forest': rf_cv.best_params_
+        },
         'classification_benchmarks': clf_results,
-        'confusion_matrices': clf_confusion_matrices,
+        'confusion_matrices': confusion_matrices,
+        'ordinal_jump_errors': jump_errors,
         'ablation_study': ablation_results,
         'feature_importance_top7': [(k, round(float(v), 4)) for k, v in rf_feat_imp[:7]]
     }
 
     with open('final_project/models/pipeline_metrics.json', 'w') as f:
         json.dump(summary_data, f, indent=2)
-    with open('follow_ups/followup_2_dec11/pipeline_metrics.json', 'w') as f:
-        json.dump(summary_data, f, indent=2)
 
     # =============================================================
     # GENERATE CLEAN FIGURES
     # =============================================================
-    print("\n--- Generating Clean Figures for Deliverables ---")
+    print("\n--- Generating Clean Figures ---")
 
-    # FIG 1: Distributions (clean histograms without KDE)
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+    # FIG 1: Distributions (clean histograms, no KDE)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
     sns.histplot(df['attention_retention_pct'], color='#2563eb', bins=30, edgecolor='white', ax=axes[0])
     axes[0].set_title('Distribution of Attention Retention (%)', fontsize=12, fontweight='bold')
     axes[0].set_xlabel('Attention Retention (%)')
     axes[0].axvline(df['attention_retention_pct'].mean(), color='red', linestyle='--', label=f'Mean: {df["attention_retention_pct"].mean():.1f}%')
     axes[0].legend()
 
-    sns.histplot(df['daily_short_form_hours'], color='#7c3aed', bins=30, edgecolor='white', ax=axes[1])
-    axes[1].set_title('Distribution of Daily Short-Form Usage (hours)', fontsize=12, fontweight='bold')
-    axes[1].set_xlabel('Daily Hours')
-    axes[1].axvline(df['daily_short_form_hours'].mean(), color='red', linestyle='--', label=f'Mean: {df["daily_short_form_hours"].mean():.1f}h')
-    axes[1].legend()
+    tier_colors = ['#10b981', '#f59e0b', '#f97316', '#ef4444']
+    sns.countplot(data=df, x='cognitive_decay_tier', hue='cognitive_decay_tier', order=tier_order, palette=tier_colors, legend=False, ax=axes[1])
+    axes[1].set_title('Cognitive Decay Severity Tiers (Imbalanced Classes)', fontsize=12, fontweight='bold')
+    axes[1].set_xlabel('')
+    axes[1].tick_params(axis='x', rotation=18)
     plt.tight_layout()
     save_fig(fig, 'fig1_distributions.png')
 
     # FIG 2: Boxplots by Tier
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-    tier_colors = ['#10b981', '#f59e0b', '#f97316', '#ef4444']
     sns.boxplot(data=df, x='cognitive_decay_tier', y='daily_short_form_hours', hue='cognitive_decay_tier', order=tier_order, palette=tier_colors, legend=False, ax=axes[0])
     axes[0].set_title('Daily Short-Form Hours by Cognitive Tier', fontsize=12, fontweight='bold')
     axes[0].tick_params(axis='x', rotation=18)
@@ -422,7 +329,7 @@ def main():
     plt.tight_layout()
     save_fig(fig, 'fig2_tiers_behavior_boxplots.png')
 
-    # FIG 3: Platform Comparison (Hours vs Swipe Velocity vs Attention Retention)
+    # FIG 3: Platform Comparison (3 panels)
     platform_order = ['YouTube Shorts', 'Instagram Reels', 'TikTok', 'Snapchat Spotlight']
     fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
     sns.barplot(data=df, x='primary_platform', y='daily_short_form_hours', order=platform_order, hue='primary_platform', hue_order=platform_order, palette='Blues_d', legend=False, ax=axes[0])
@@ -445,106 +352,85 @@ def main():
     plt.tight_layout()
     save_fig(fig, 'fig3_platform_comparison.png')
 
-    # FIG 4: Correlation Matrix Heatmap (all 15 non-binary features in X + target)
+    # FIG 4: Correlation Matrix Heatmap (all 15 non-binary X features + retention)
     corr_cols = feature_cols + ['attention_retention_pct']
-    plt.figure(figsize=(13.5, 10.5))
-    sns.heatmap(df_clean[corr_cols].corr(), annot=True, fmt='.2f', annot_kws={'size': 8}, cmap='coolwarm', vmin=-1, vmax=1, square=True)
-    plt.title('Correlation Matrix (All 15 Non-Binary Features in X + Attention Retention)', fontsize=13, fontweight='bold', pad=12)
+    fig, ax = plt.subplots(figsize=(13.5, 10.5))
+    sns.heatmap(df_clean[corr_cols].corr(), annot=True, fmt='.2f', annot_kws={'size': 8}, cmap='coolwarm', vmin=-1, vmax=1, square=True, ax=ax)
+    ax.set_title('Pearson Correlation Matrix (All 15 Non-Binary Features in X + Retention)', fontsize=13, fontweight='bold', pad=12)
     plt.tight_layout()
-    save_fig(plt.gcf(), 'fig4_correlation_matrix.png')
+    save_fig(fig, 'fig4_correlation_matrix.png')
 
-    # FIG 5: Scatter & Polynomial Curve Fit (P1 vs P2)
-    fig, ax = plt.subplots(figsize=(9, 5))
-    sns.scatterplot(
-        data=df.sample(2000, random_state=RANDOM_SEED),
-        x='daily_short_form_hours', y='attention_retention_pct',
-        hue='cognitive_decay_tier', hue_order=tier_order, palette=tier_colors,
-        alpha=0.6, s=30, ax=ax
-    )
-    sns.regplot(
-        data=df.sample(2000, random_state=RANDOM_SEED),
-        x='daily_short_form_hours', y='attention_retention_pct',
-        scatter=False, order=2, color='#1e293b', line_kws={'label': 'Polynomial Fit (P2, deg=2)', 'linewidth': 2.5},
-        ax=ax
-    )
-    ax.set_title('Attention Retention (%) vs Daily Hours (Polynomial Fit - P2)', fontsize=12, fontweight='bold')
-    ax.set_xlabel('Daily Short-Form Hours')
-    ax.set_ylabel('Attention Retention (%)')
+    # FIG 6: Classification Benchmark (All Models including Voting Hard vs Soft)
+    fig, ax = plt.subplots(figsize=(11, 5.2))
+    clf_keys = [k for k in clf_results if not k.startswith('Dummy')]
+    acc_vals = [clf_results[k]['Accuracy'] for k in clf_keys]
+    f1_vals = [clf_results[k]['Macro F1'] for k in clf_keys]
+    x_idx = np.arange(len(clf_keys))
+    ax.bar(x_idx - 0.18, acc_vals, width=0.36, color='#6366f1', label='Test Accuracy')
+    ax.bar(x_idx + 0.18, f1_vals, width=0.36, color='#10b981', label='Test Macro F1')
+    ax.set_xticks(x_idx)
+    ax.set_xticklabels([k.split(' (')[0] + (' Hard' if 'Hard' in k else (' Soft' if 'Soft' in k else '')) for k in clf_keys], rotation=12)
+    ax.set_ylim(0.78, 0.97)
+    ax.set_title('Classification Progression vs. Dummy Floor (Acc: 42.9% | Macro F1: 0.1502)', fontsize=12, fontweight='bold')
     ax.legend(loc='upper right')
-    plt.tight_layout()
-    save_fig(fig, 'fig5_attention_decay_curve.png')
-
-    # FIG 6: Model Benchmarks (5 core algorithms)
-    fig, axes = plt.subplots(1, 2, figsize=(15, 5.2))
-    reg_plot_keys = [k for k in reg_results.keys() if not k.startswith('Dummy')]
-    r2_vals = [reg_results[k]['Test R2'] for k in reg_plot_keys]
-    axes[0].barh(reg_plot_keys, r2_vals, color='#3b82f6')
-    axes[0].set_xlabel('Test R² Score')
-    axes[0].set_xlim(0.80, 1.0)
-    axes[0].set_title('Regression Benchmark (P1, P2, P4, P9)', fontsize=11, fontweight='bold')
-    for i, v in enumerate(r2_vals):
-        axes[0].text(v + 0.003, i, f'{v:.4f}', va='center', fontsize=8.5, fontweight='bold')
-
-    clf_plot_keys = [k for k in clf_results.keys() if not k.startswith('Dummy')]
-    f1_vals = [clf_results[k]['Macro F1'] for k in clf_plot_keys]
-    axes[1].barh(clf_plot_keys, f1_vals, color='#10b981')
-    axes[1].set_xlabel('Test Macro F1-Score')
-    axes[1].set_xlim(0.75, 1.0)
-    axes[1].set_title('Classification Benchmark (P3/P4, P8, P9, P10)', fontsize=11, fontweight='bold')
-    for i, v in enumerate(f1_vals):
-        axes[1].text(v + 0.004, i, f'{v:.4f}', va='center', fontsize=8.5, fontweight='bold')
     plt.tight_layout()
     save_fig(fig, 'fig6_model_benchmarks.png')
 
-    # FIG 7: Confusion Matrix of Random Forest (P10)
-    cm_arr = np.array(clf_confusion_matrices['Random Forest Classifier [P10]'])
-    fig, ax = plt.subplots(figsize=(7, 6))
-    short_labels = ['Normal', 'Mild', 'Severe', 'Acute']
-    sns.heatmap(cm_arr, annot=True, fmt='d', cmap='Blues', xticklabels=short_labels, yticklabels=short_labels, ax=ax)
-    ax.set_title('Confusion Matrix: Random Forest Classifier (P10)', fontsize=12, fontweight='bold')
-    ax.set_xlabel('Predicted Tier', fontweight='bold')
-    ax.set_ylabel('Actual Tier', fontweight='bold')
+    # FIG 7: Confusion Matrices (Random Forest vs Voting Hard vs Voting Soft)
+    fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
+    rf_key = [k for k in clf_results if k.startswith('Random Forest')][0]
+    cm_specs = [(rf_key, 'Oranges'), ('Voting Classifier (Hard)', 'Blues'), ('Voting Classifier (Soft)', 'Greens')]
+    for ax, (title, cmap) in zip(axes, cm_specs):
+        sns.heatmap(confusion_matrices[title], annot=True, fmt='d', cmap=cmap, xticklabels=short_tiers, yticklabels=short_tiers, ax=ax)
+        ax.set_title(title, fontsize=10.5, fontweight='bold')
+        ax.set_xlabel('Predicted Tier')
+        ax.set_ylabel('True Tier')
     plt.tight_layout()
     save_fig(fig, 'fig7_confusion_matrix.png')
 
-    # FIG 8: Feature Importance (P10)
-    feat_names = [x[0].replace('_', ' ').title() for x in rf_feat_imp[:7]][::-1]
-    feat_vals = [x[1] for x in rf_feat_imp[:7]][::-1]
-    fig, ax = plt.subplots(figsize=(9, 5))
-    ax.barh(feat_names, feat_vals, color='#6366f1')
-    ax.set_title('Top Feature Importances (Random Forest - P10)', fontsize=12, fontweight='bold')
-    ax.set_xlabel('Importance Score')
-    for i, v in enumerate(feat_vals):
-        ax.text(v + 0.008, i, f'{v*100:.1f}%', va='center', fontsize=9)
+    # FIG 8: Interpretability (LogReg C=100 vs C=0.1 vs Random Forest Importance)
+    lr_strong = LogisticRegression(penalty='l2', C=0.1, max_iter=2000, random_state=RANDOM_SEED).fit(X_train, y_train)
+    acute_idx_best = list(best_lr.classes_).index(acute_label)
+    acute_idx_str = list(lr_strong.classes_).index(acute_label)
+    w_weak = pd.Series(best_lr.coef_[acute_idx_best], index=all_features)
+    w_str = pd.Series(lr_strong.coef_[acute_idx_str], index=all_features)
+    rf_imp_s = pd.Series(best_rf.feature_importances_, index=all_features)
+
+    fig, axes = plt.subplots(1, 3, figsize=(18.5, 5.2))
+    s1 = w_weak[w_weak.abs().sort_values(ascending=False).head(10).index].sort_values()
+    axes[0].barh(s1.index, s1.values, color=['#10b981' if v < 0 else '#ef4444' for v in s1.values])
+    axes[0].axvline(0, color='#334155', linewidth=0.9)
+    axes[0].set_title('LogReg Acute Weights C=100 (Multicollinearity Flip)', fontsize=10, fontweight='bold')
+
+    s2 = w_str[w_str.abs().sort_values(ascending=False).head(10).index].sort_values()
+    axes[1].barh(s2.index, s2.values, color=['#10b981' if v < 0 else '#ef4444' for v in s2.values])
+    axes[1].axvline(0, color='#334155', linewidth=0.9)
+    axes[1].set_title('LogReg Acute Weights C=0.1 (Stabilized L2)', fontsize=10, fontweight='bold')
+
+    s3 = rf_imp_s.sort_values(ascending=False).head(10).sort_values()
+    axes[2].barh(s3.index, s3.values * 100, color='#4f46e5')
+    axes[2].set_title('Random Forest Top 10 Feature Importances', fontsize=10, fontweight='bold')
+    axes[2].set_xlabel('Relative Importance (%)')
     plt.tight_layout()
     save_fig(fig, 'fig8_feature_importance.png')
 
-    # FIG 9: Ablation Study
-    fig, ax = plt.subplots(figsize=(10, 5))
-    x_pos = np.arange(len(ablation_results))
-    width = 0.35
-    ax.bar(x_pos - width/2, [v['Regression R2'] for v in ablation_results.values()], width, label='Regression R² (Poly+Ridge)', color='#3b82f6')
-    ax.bar(x_pos + width/2, [v['Classification Macro F1'] for v in ablation_results.values()], width, label='Classification Macro F1 (RF)', color='#f59e0b')
-    ax.set_xticks(x_pos)
-    ax.set_xticklabels(list(ablation_results.keys()), rotation=15, ha='right', fontsize=9)
-    ax.set_ylabel('Score')
-    ax.set_ylim(0.70, 1.0)
-    ax.set_title('Ablation Study: Causal Habits vs. Neuro-Fatigue Metrics', fontsize=12, fontweight='bold')
-    ax.legend(loc='lower left')
+    # FIG 9: Ablation Study (RF Macro F1 vs Soft Voting Macro F1 across Subsets)
+    fig, ax = plt.subplots(figsize=(10.5, 5.2))
+    abl_labels = list(ablation_results.keys())[::-1]
+    rf_f1_abl = [ablation_results[k]['RF Macro F1'] for k in abl_labels]
+    vs_f1_abl = [ablation_results[k]['Soft Voting Macro F1'] for k in abl_labels]
+    ax.barh(np.arange(len(abl_labels)) - 0.18, rf_f1_abl, height=0.35, color='#f59e0b', label='Random Forest Macro F1')
+    ax.barh(np.arange(len(abl_labels)) + 0.18, vs_f1_abl, height=0.35, color='#10b981', label='Soft Voting Macro F1')
+    ax.set_yticks(np.arange(len(abl_labels)))
+    ax.set_yticklabels(abl_labels)
+    ax.set_xlim(0.70, 0.96)
+    ax.set_xlabel('Test Macro F1-Score')
+    ax.set_title('Ablation Study: Causal Habits vs. Neuro-Fatigue & Swipe Velocity', fontsize=12, fontweight='bold', pad=28)
+    ax.legend(bbox_to_anchor=(0.5, 1.01), loc='lower center', ncol=2, frameon=True)
     plt.tight_layout()
     save_fig(fig, 'fig9_ablation_study.png')
 
-    # FIG 10: Decision Tree Rules Snapshot (P9 - top 3 levels for readability)
-    fig, ax = plt.subplots(figsize=(16, 7))
-    plot_tree(
-        tree_clf, max_depth=3, feature_names=all_features,
-        class_names=short_labels, filled=True, rounded=True, fontsize=8, ax=ax
-    )
-    ax.set_title('Pruned Decision Tree Rules Snapshot (P9, top 3 levels shown)', fontsize=13, fontweight='bold')
-    plt.tight_layout()
-    save_fig(fig, 'fig10_decision_tree.png')
-
-    print("\nAll 5 core algorithms finished and figures routed successfully!")
+    print("\nAll classification + Voting + Ablation experiments and figures finished cleanly!")
 
 
 if __name__ == '__main__':

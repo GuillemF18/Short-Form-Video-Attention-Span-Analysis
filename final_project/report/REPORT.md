@@ -1,122 +1,98 @@
-# Short-Form Media Habits & Cognitive Performance: A Supervised Learning Study
+# Short-Form Media Habits & Cognitive Performance: A Supervised Classification Study
 
 **Course:** Fundamentals of Machine Learning  
 **Institution:** Autonomous University of Barcelona (UAB) & IIIA-CSIC  
 **Academic Year:** 2026/2026  
 **Authors:** Abril Parages Ripodas *(NIU: 1789076)*, Guillem Fernández Romans *(NIU: 1794663)*  
-**Evaluation Framework:** OSEMN (*Obtain, Scrub, Explore, Model, iNterpret*) & *Good Practices for Projects*  
+**Pipeline Structure:** `pipeline/1_obtain_scrub_explore` → `2_baseline_models_and_tuning` → `3_voting_and_ablation` → `4_global_pipeline_summary`  
 **Deliverable Type:** Final Academic Project Report (5-Page Standard)
 
 ---
 
 ## Abstract
 
-Vertical short-form media applications (TikTok, Instagram Reels, YouTube Shorts, Snapchat Spotlight) deliver novel video stimuli every 5 to 15 seconds. Across 9,000 participant records, we test the official hypothesis submitted in our project proposal:
-
-> *"The aim would be to investigate the relationship between daily short-form media habits (such as screen time, swipe frequency, and bedtime scrolling) and human cognitive performance. We hypothesize that usage patterns, combined with neuro-fatigue indicators, can accurately classify an individual’s cognitive decay severity tier using supervised learning models such as Logistic Regression. Furthermore, we will evaluate whether continuous attention retention percentage can be reliably predicted via regularized linear and polynomial regression."*
-
-To keep our pipeline clean, interpretable, and strictly aligned with our laboratory classes (`P1`–`P10`) and *Good Practices for Projects*, we select **5 core algorithms** alongside `Dummy` sanity baselines: (1) **Regularized Linear & Polynomial Regression (`Ridge`, P1/P2/P4)**, (2) **Logistic Regression (P3/P4)**, (3) **Support Vector Machines (`SVC` Linear & RBF, P8)**, (4) **Pruned Decision Trees (P9)**, and (5) **Random Forest (P10)**. Applying an early 80/20 stratified split (`RANDOM_SEED = 42`), `StandardScaler` fitted strictly on Train, and 5-fold Cross-Validation (`GridSearchCV`) on Train only, we validate both hypotheses: **Logistic Regression** achieves **$89.78\%$ accuracy ($0.8854$ Macro F1)** (vs $42.94\%$ Dummy baseline), while **Random Forest** reaches **$92.39\%$ accuracy ($0.9129$ Macro F1)**. On continuous attention retention ($0–100\%$), **Linear Ridge** reaches $R^2 = 0.8856$ ($\text{MAE} = 5.51\%$) and **Degree-2 Polynomial + Ridge** improves to **$R^2 = 0.9292$ ($\text{MAE} = 4.49\%$)**, slightly ahead of a pruned Decision Tree Regressor ($R^2 = 0.9282$). Finally, we include an ablation comparing **causal usage habits (`16` features)** against adding **neuro-fatigue metrics (`4` indicators)**, and explicitly declare that because the Kaggle dataset is synthetic, our findings describe a mathematical simulation rather than clinical patients.
+Vertical short-form media applications (TikTok, Instagram Reels, YouTube Shorts, Snapchat Spotlight) deliver rapid video stimuli that challenge sustained attention. Across 9,000 synthetic participant records, we investigate how daily short-form usage habits combined with neuro-fatigue indicators classify cognitive decay severity across four ordinal tiers (`cognitive_decay_tier`). Starting from 19 raw columns, we construct **20 clean numeric features (`X`)**, apply an 80/20 stratified split (`RANDOM_SEED = 42`, `Train = 7,200`, `Test = 1,800`), fit `StandardScaler` strictly on Train, and guard against the **Accuracy Paradox** (`Acute` tier = `1.17%`) by optimizing **Macro F1** alongside Accuracy against a blind `DummyClassifier` sanity floor (`42.94%` Accuracy, `0.1502` Macro F1). Tuning via Cross-Validation on Train, **`LogisticRegression` (`C=100.0`)** reaches `89.72%` Accuracy (`0.8690` Macro F1), **`SVC` RBF (`C=5.0, gamma=0.01`)** reaches `89.61%` (`0.8379` Macro F1), and **`RandomForestClassifier` (`max_depth=14, min_samples_leaf=3`)** achieves **`93.06%` Accuracy and `0.9246` Macro F1** (`100%` precision and `85.7%` recall on `Acute`, with **`0/1,800`** cross-tier jump errors). Combining all three in a **`VotingClassifier`**, Soft Voting outperforms Hard Voting (`91.33%` vs `90.67%` Accuracy), though unweighted `[1, 1, 1]` voting lets the two ~`89.7%` models outvote `Random Forest` on non-linear thresholds. Finally, multicollinearity diagnostics (`C=100` vs `C=0.1`) and systematic ablation studies confirm that combining causal habits with neuro-fatigue indicators yields peak triage accuracy, while swipe pacing velocity hurts cognitive stamina more than bedtime scrolling.
 
 ---
 
-## 1. Introduction & 5 Selected Course Algorithms
+## 1. Research Scope, Hypotheses & Data Provenance
 
-### 1.1 Course Practicals Scope (5 Core Algorithms from P1–P10 + *Good Practices*)
-- **Good Practices:** `DummyRegressor` & `DummyClassifier` baselines, early 80/20 stratified split, `StandardScaler` fitted on Train only, 5-fold CV tuning on Train only, and `MAE` metric justification for retained outliers.
-1. **Regularized Linear & Polynomial Regression (`P1`, `P2`, `P4`):** `LinearRegression` (OLS), `PolynomialFeatures(degree=2)`, and `Ridge` ($L_2$) penalty.
-2. **Logistic Regression (`P3`, `P4`):** L2-regularized multi-class classifier.
-3. **Support Vector Machine (`P8`):** `SVC` with `linear` and `rbf` kernels tuned via `GridSearchCV`.
-4. **Decision Tree (`P9`):** `DecisionTreeClassifier(criterion='entropy')` & `DecisionTreeRegressor` with depth pruning (`max_depth = 7`).
-5. **Random Forest (`P10`):** `RandomForestClassifier` (100 trees) + feature importances and ablation analysis.
+### 1.1 Official Research Objective & Synthetic Data Declaration
+> *"The aim would be to investigate the relationship between daily short-form media habits (such as screen time, swipe frequency, and bedtime scrolling) and human cognitive performance. We hypothesize that usage patterns, combined with neuro-fatigue indicators, can accurately classify an individual’s cognitive decay severity tier using supervised learning models such as Logistic Regression."*
 
-### 1.2 Official Hypotheses Tested
-1. **Hypothesis 1 (Severity Classification):** Usage patterns combined with neuro-fatigue indicators accurately classify an individual's 4-tier cognitive decay severity using supervised models such as **Logistic Regression** (`P3`/`P4`).
-2. **Hypothesis 2 (Continuous Attention Retention %):** Continuous `attention_retention_pct` ($0–100\%$) can be reliably predicted via **regularized linear** and **polynomial regression** (`P2`/`P4`).
-3. **Hypothesis 3 (Causal Habits vs. Neuro-Fatigue & Pacing Velocity):** Behavioral habits alone (`16` features) strongly predict attention retention, while swipe velocity harms focus more than bedtime scrolling.
-
----
-
-## 2. Dataset Provenance & Origin
-
-We use the [Brain Rot: Short-Form Video & Attention Span dataset on Kaggle](https://www.kaggle.com/datasets/samartalwar/brain-rot-short-form-video-and-attention-span) (9,000 records, 19 columns). As described by its creator on the dataset page:
+We use the [Brain Rot: Short-Form Video & Attention Span dataset on Kaggle](https://www.kaggle.com/datasets/samartalwar/brain-rot-short-form-video-and-attention-span) (`9,000` records, `19` columns). Per the Kaggle specification:
 
 > *"Synthesized through non-linear psychophysical differential equations calibrated against published cognitive psychology literature on media multitasking, continuous performance attention tasks (SART), and screen-induced sleep degradation."*
 
-Attention retention (`attention_retention_pct`) is measured relative to Continuous Performance Attention (SART) benchmarks ($90–180\,\text{s}$ baseline focus span corresponding to $60–100\%$ retention). **Explicit Declaration:** Because this dataset is synthetic, our empirical conclusions characterize this calibrated mathematical simulation and **say nothing about real people or clinical human subjects**.
+**Explicit Declaration:** Because this dataset is synthetic, all empirical findings, feature rankings, and classification boundaries characterize this calibrated mathematical simulation and **say nothing about real people or clinical human subjects**.
+
+### 1.2 Selected Classification Models & Good Practices
+* **Sanity Baseline:** `DummyClassifier(strategy='most_frequent')` to quantify the minimum floor without using `X`.
+* **1. Logistic Regression:** L2-regularized multi-class linear probabilistic classifier.
+* **2. Support Vector Machine (`SVC` RBF):** Non-linear radial margin classifier (`probability=True` enabled for Soft Voting).
+* **3. Random Forest Classifier:** 100-tree entropy ensemble with depth/leaf regularization + Gini/Entropy feature importances.
+* **4. Voting Classifier Ensemble:** Hard Voting vs Soft Voting combining all three tuned base model families.
 
 ---
 
-## 3. Data Preparation, Feature Selection & Exploration
+## 2. Data Preparation (`19` Raw Columns → `20` Inputs `X` + `2` Targets `Y`) & Exploration
 
-### 3.1 Hygiene, Feature Selection (`X` vs `Y`) & Good Practices
-Starting from the **19 original columns** in `kaggle_data.csv`, we construct **20 numeric input features (`X`)** and separate **2 prediction targets (`Y`)**:
-- **Missing & Duplicate Audit:** $0$ missing values and $0$ duplicate participant IDs across $9,000$ records.
-- **Columns Excluded from `X`:**
-  - `participant_id`: Unique row identifier (`ROT-XXXXX`), non-predictive.
-  - `attention_retention_pct` & `cognitive_decay_tier`: Our two prediction targets (`y_reg` and `y_clf`), matching the proposal hypothesis.
-  - `sustained_attention_span_sec`: Measures the exact same construct as `attention_retention_pct` in seconds ($r = 0.999999$); excluded from `X` to prevent **target leakage**.
-  - `bedtime_scroll_min`: Replaced by `bedtime_scroll_hours` so the same variable is not duplicated in two units.
-- **3 Engineered Features Added:** `daily_estimated_swipes = swipes_per_minute * (daily_short_form_hours * 60)`, `bedtime_scroll_hours = bedtime_scroll_min / 60` (consistent with `total_sleep_hours`), and `short_form_ratio = daily_short_form_hours / (total_screen_time_hours + 1e-5)`.
-- **One-Hot Encoding (`pd.get_dummies(..., drop_first=True)` → 5 Binary Columns):**
-  - `primary_platform` (4 apps) → **3 columns** (`Snapchat Spotlight`, `TikTok`, `YouTube Shorts`; `Instagram Reels` is the reference category when all 3 are `0`).
-  - `gender` (3 categories) → **2 columns** (`Male`, `Non-Binary`; `Female` is the reference category when both are `0`).
-- **Final Matrix `X` (`20` features) & Conceptual Grouping:** Combines 12 original numeric columns + 3 engineered + 5 One-Hot columns. Conceptually, 16 features reflect upstream usage habits and demographics (what the user does), while 4 indicators (`working_memory_score`, `task_switch_latency_sec`, `brain_fog_score`, `dopamine_burnout_index`) measure downstream neuro-fatigue; keeping both in `X` directly reflects our proposal hypothesis, and Section 5's ablation study isolates the 16 causal habits.
-- **Outliers Policy & Metrics:** IQR checks ($k = 1.5$) identify extreme heavy-usage profiles (`swipes_per_minute`: $8.07\%$, `daily_short_form_hours`: $2.71\%$). We **retain these outliers** as valid high-burnout profiles and evaluate regression with **MAE** alongside $R^2$, and imbalanced classification (`Acute Burnout` = $1.2\%$) with **Macro F1** and **Confusion Matrices**.
+### 2.1 Hygiene, Exclusions & Leakage Prevention (Notebook 1)
+* **Missing & Duplicate Audit:** `0` missing values and `0` duplicate `participant_id` values across `9,000` rows.
+* **Columns Excluded from `X` (`3`):** `participant_id` (unique ID), `sustained_attention_span_sec` ($r = 0.999999$ with `attention_retention_pct`, excluded to prevent **target leakage**), and `bedtime_scroll_min` (replaced by `bedtime_scroll_hours` to avoid exact linear redundancy).
+* **Engineered Features Added (`3`):** `daily_estimated_swipes = swipes_per_minute * (daily_short_form_hours * 60)`, `bedtime_scroll_hours = bedtime_scroll_min / 60`, and `short_form_ratio = daily_short_form_hours / (total_screen_time_hours + 1e-5)`.
+* **One-Hot Encoding (`pd.get_dummies(..., drop_first=True, dtype=int)` → `5` binary columns):** `primary_platform` (`Snapchat Spotlight`, `TikTok`, `YouTube Shorts`; ref: `Instagram Reels`) and `gender` (`Male`, `Non-Binary`; ref: `Female`).
+* **Final Input Matrix `X` (`20` features):** `12` original numeric + `3` engineered + `5` binary dummies exported cleanly to `data/cleaned_engineered_data.csv` before an early `80/20` stratified split (`Train = 7,200`, `Test = 1,800`) and `StandardScaler` fit on **Train only**.
 
-### 3.2 Exploratory Findings
-- **Attention Retention %:** Mean $56.6\%$, median $61.1\%$, range $5.3\%–100.0\%$.
-- **Platform Differences & Swipe Pacing:** Daily screen duration is virtually uniform across platforms ($3.15–3.25\text{ h/day}$), yet mean attention retention drops sharply from **YouTube Shorts ($64.2\%$, $4.09\text{ swipes/min}$)** and **Instagram Reels ($59.3\%$, $5.73\text{ swipes/min}$)** down to **TikTok ($52.4\%$, $7.67\text{ swipes/min}$)** and **Snapchat Spotlight ($49.2\%$, $9.16\text{ swipes/min}$)** — confirming that platform-specific swipe velocity drives cognitive decay even at equal watch hours.
+### 2.2 Exploratory Findings Guiding Model Design (Notebook 1)
+* **Class Imbalance & Accuracy Paradox Guard:** Target classes are `Normal / Intact Focus` (`42.92%`, `3,863`), `Mild Attentional Strain` (`40.86%`, `3,677`), `Severe Focus Fragmentation` (`15.06%`, `1,355`), and `Acute Brain Rot / Executive Burnout` (`1.17%`, `105` — only `21` cases in Test). Evaluating with **`Macro F1`** prevents high accuracy on `Normal`/`Mild` from masking failures on `Acute`.
+* **Outlier Policy (`1.5 * IQR`):** Extreme heavy-usage values (`swipes_per_minute`: `8.07%`, `daily_short_form_hours`: `2.71%`) are retained intentionally as genuine severe-burnout profiles.
+* **Platform Pacing Gap:** Daily watch hours are virtually identical across platforms (`3.15–3.25 h/day`), yet mean retention drops from **YouTube Shorts (`64.17%`, `4.09 swipes/min`)** and **Instagram Reels (`59.26%`, `5.73/min`)** to **TikTok (`52.35%`, `7.67/min`)** and **Snapchat Spotlight (`49.24%`, `9.16/min`)**, confirming swipe velocity drives cognitive decay.
+* **Correlation & Multicollinearity (`16 × 16` Matrix):** Strongest negative correlations with `attention_retention_pct` are `task_switch_latency_sec` ($-0.89$), `dopamine_burnout_index` ($-0.87$), and our engineered `daily_estimated_swipes` ($-0.86$), while `age` is near-neutral ($+0.06$). High internal collinearity ($r = 0.90–0.95$) among `daily_short_form_hours`, `bedtime_scroll_hours`, `brain_fog_score`, and `dopamine_burnout_index` contrasts with `swipes_per_minute` ($r = -0.00$ with daily hours).
 
 ---
 
-## 4. Supervised Modeling Results (5 Core Algorithms)
+## 3. Classification Modeling, Metaparameter Tuning & Critical Appraisal (Notebooks 2 & 3)
 
-### 4.1 Regression Results (`attention_retention_pct` %)
+### 3.1 Test Set Benchmark (`N = 1,800`, Tuned via CV `scoring='f1_macro'` on Train Only)
 
-| Model | Practical | Test $R^2$ | Test MAE (%) | Findings |
+| Model | Best CV Params | Test Accuracy (%) | Test Macro F1 | Acute Precision / Recall (`21`) | Exact / Jump Errors $\ge 2$ |
+|---|---|---|---|---|---|
+| **Dummy Baseline (Most Freq)** | `most_frequent` | 42.94% | 0.1502 | 0.00 / 0.00 (`0/21`) | 773 / — |
+| **Logistic Regression (L2)** | `C=100.0` (5-fold) | 89.72% | 0.8690 | 0.81 / 0.81 (`17/21`) | 1,615 / **0** |
+| **SVM (RBF Kernel)** | `C=5.0, gamma=0.01` | 89.61% | 0.8379 | 0.76 / 0.62 (`13/21`) | 1,613 / **0** |
+| **Random Forest (100 trees)** | `depth=14, leaf=3` | **93.06%** | **0.9246** | **1.00 / 0.86 (`18/21`)** | **1,675 / 0** |
+| **Voting Classifier (Hard)** | `[1, 1, 1]` votes | 90.67% | 0.8851 | 0.94 / 0.76 (`16/21`) | 1,632 / **0** |
+| **Voting Classifier (Soft)** | `[1, 1, 1]` probs | 91.33% | 0.8829 | 0.89 / 0.76 (`16/21`) | 1,644 / **0** |
+
+### 3.2 Critical Appraisal — *Do Results Make Sense?*
+1. **Zero Catastrophic Jump Errors (`0 / 1,800`):** Across every model, misclassifications occur strictly between adjacent ordinal tiers (`Normal ↔ Mild`, `Mild ↔ Severe`, `Severe ↔ Acute`), with `0` healthy users ever classified as `Severe` or `Acute`.
+2. **Why `Random Forest` Leads & Why Unweighted `Voting` Drops Below RF:** `Random Forest` captures non-linear interaction cliffs cleanly (`93.06%` Acc, `0.9246` Macro F1, `100%` `Acute` precision). While **Soft Voting beats Hard Voting** on overall Accuracy (`91.33%` vs `90.67%`, rescuing borderline cases via probabilities), unweighted `[1, 1, 1]` Voting pairs two weaker ~`89.7%` models against one `93.06%` model, so `LogReg` + `SVM RBF` outvote `Random Forest` 2-to-1 on non-linear boundaries (`Acute` recall `18/21 → 16/21`).
+3. **Multicollinearity Check (`LogReg C=100.0` vs `C=0.1`):** Weak $L_2$ regularization (`C=100.0`) allows high collinearity ($r = 0.85–0.95$) to flip weights negative (`brain_fog_score`, `short_form_ratio`), whereas strong regularization (`C=0.1`) restores coherent positive risk signs (`daily_estimated_swipes`, `dopamine_burnout_index`, `task_switch_latency_sec`) against protective `working_memory_score`.
+
+---
+
+## 4. Interpretability & Systematic Ablation Studies (Notebooks 2 & 3)
+
+### 4.1 Random Forest Feature Importances (Immune to Linear Sign-Flipping)
+1. `dopamine_burnout_index` (**28.70%**) · 2. `daily_estimated_swipes` (**18.58%**) · 3. `task_switch_latency_sec` (**12.46%**) · 4. `daily_short_form_hours` (**6.24%**) · 5. `brain_fog_score` (**6.13%**) · 6. `short_form_ratio` (**4.20%**) · 7. `working_memory_score` (**3.80%**).
+
+### 4.2 Ablation Study Results (`Random Forest` vs `Soft Voting`)
+
+| Experiment | RF Accuracy (%) | RF Macro F1 | Soft Voting Acc (%) | Soft Voting Macro F1 |
 |---|---|---|---|---|
-| **Dummy Baseline (Mean)** | Good Practices | -0.0000 | 16.81% | Sanity baseline |
-| **Linear Regression (OLS)** | P1 / P2 | 0.8857 | 5.52% | Strong linear baseline |
-| **Ridge Linear ($\alpha=100$)** | P4 | 0.8856 | 5.51% | L2 weight shrinkage |
-| **Polynomial deg 2 (OLS)** | P2 | **0.9294** | **4.48%** | Captures non-linear curvature |
-| **Poly deg 2 + Ridge ($\alpha=50$)** | P2 / P4 | **0.9292** | **4.49%** | **Validates Hypothesis 2** |
-| **Decision Tree Regressor ($d=7$)** | P9 | 0.9282 | 4.41% | Non-linear tree splits |
+| **Full Model (`20` features)** | **93.06%** | **0.9246** | **91.33%** | 0.8829 |
+| **Causal Habits Only (`16` features)** | 87.22% | 0.7938 | 86.78% | 0.8279 |
+| **Neuro-Fatigue Metrics Only (`4`)** | 89.83% | 0.8847 | 90.39% | **0.9091** |
+| **Without Bedtime Scroll** | 92.83% | 0.9151 | 91.33% | 0.8903 |
+| **Without Swipe Velocity** | 92.11% | **0.9093** | 91.39% | 0.8971 |
 
-### 4.2 Multi-Class Classification Results (`cognitive_decay_tier`)
-
-| Classifier | Practical | Accuracy | Macro F1 | Notes |
-|---|---|---|---|---|
-| **Dummy Baseline (Most Freq)** | Good Practices | 42.94% | 0.1502 | Sanity baseline |
-| **Logistic Regression ($C=10$, L2)** | P3 / P4 | **89.78%** | **0.8854** | **Validates Hypothesis 1** |
-| **SVM (Linear, $C=5$)** | P8 | 89.94% | 0.8874 | Linear max-margin hyperplane |
-| **SVM (RBF, $C=5$)** | P8 | 90.33% | 0.8442 | Non-linear RBF boundary |
-| **Decision Tree (Entropy, $d=7$)** | P9 | 91.94% | 0.9073 | Pruned interpretable rules |
-| **Random Forest Classifier (100 trees)** | P10 | **92.39%** | **0.9129** | **Best classifier** (0 healthy misclassified as severe) |
+**Key Insights:**
+1. **Habit + Fatigue Synergism:** Behavioral habits alone reach `87.22%` Acc (`0.7938` RF F1; `0.8279` Soft Voting F1), while adding the 4 neuro-fatigue scores lifts RF Macro F1 by **`+0.1308`** (`0.9246`).
+2. **Low-Collinearity Rescue for `Soft Voting`:** On `Fatigue Metrics Only (4)`, removing collinear habit predictors lets **Soft Voting outperform Random Forest (`0.9091` vs `0.8847` F1)**.
+3. **Swipe Velocity > Bedtime Scroll:** Removing `Swipe Velocity` drops RF Macro F1 more (`-0.0153`) than removing `Bedtime Scroll` (`-0.0095`, which already correlates at $r=0.95$ with daily hours).
 
 ---
 
-## 5. Interpretability & Ablation Studies (P9–P10)
-
-### 5.1 Random Forest Feature Importance (`P10`)
-1. `dopamine_burnout_index` ($29.0\%$)
-2. `daily_estimated_swipes` ($19.1\%$)
-3. `task_switch_latency_sec` ($13.0\%$)
-4. `brain_fog_score` ($6.7\%$)
-5. `daily_short_form_hours` ($6.6\%$)
-
-### 5.2 Ablation Study (`Poly deg 2 + Ridge` & `Random Forest`)
-
-| Experiment | Regression $R^2$ | Classification Macro F1 |
-|---|---|---|
-| **Full Model (20 features)** | **0.9292** | **0.9129** |
-| **Causal Habits Only (16 features)** | **0.9276** | **0.8110** |
-| **Fatigue Metrics Only (4 indicators)** | 0.8534 | 0.8879 |
-| **Without Bedtime Scroll** | 0.9292 | 0.9214 |
-| **Without Swipe Velocity** | **0.9231** | **0.9027** |
-
-**Key Insight:** Behavioral habits alone (`16` causal features) predict continuous attention retention almost identically to the full model ($R^2 = 0.9276$ vs $0.9292$). However, adding the 4 neuro-fatigue indicators boosts tier classification Macro F1 from $0.8110$ to $0.9129$, confirming why our hypothesis combines both. Moreover, removing swipe velocity degrades both tasks more than removing bedtime scrolling.
-
----
-
-## 6. Conclusions
-With only 5 well-understood algorithms from Practicals `P1`–`P10` (`Regularized Linear & Poly Regression`, `Logistic Regression`, `SVC`, `Decision Tree`, and `Random Forest`), we validated both official hypotheses cleanly and confirmed that swiping velocity is a stronger behavioral driver of attention loss than late-night scrolling within this synthetic simulation.
+## 5. Conclusions
+Across our 4-stage pipeline, we validated our classification hypothesis cleanly (`Dummy` `0.1502` → `LogisticRegression` `0.8690` → `Voting Soft/Hard` `0.8829–0.8851` → **`Random Forest` `0.9246` Macro F1** / `93.06%` Acc), uncovered multicollinearity sign-flipping in weakly regularized linear weights, and proved experimentally that swipe pacing velocity drives simulated attention decay beyond gross watch hours.

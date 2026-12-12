@@ -5,63 +5,65 @@
     "n_features": 20,
     "train_size": 7200,
     "test_size": 1800,
-    "continuous_target": "attention_retention_pct (%)",
-    "classification_target": "cognitive_decay_tier (4 classes)"
+    "classification_target": "cognitive_decay_tier (4 ordinal tiers)"
   },
-  "regression_benchmarks": {
-    "Dummy Baseline (Mean)": {
-      "Test R2": -0.0,
-      "Test MAE (%)": 16.81
+  "best_params": {
+    "logistic_regression": {
+      "C": 100.0
     },
-    "Linear Regression (OLS) [P1/P2]": {
-      "Test R2": 0.8857,
-      "Test MAE (%)": 5.52
+    "svm_rbf": {
+      "C": 5.0,
+      "gamma": 0.01
     },
-    "Ridge Linear (alpha=100.0) [P4]": {
-      "Test R2": 0.8856,
-      "Test MAE (%)": 5.51
-    },
-    "Polynomial Regression (deg 2) [P2]": {
-      "Test R2": 0.9294,
-      "Test MAE (%)": 4.48
-    },
-    "Poly deg 2 + Ridge (alpha=50.0) [P2/P4]": {
-      "Test R2": 0.9292,
-      "Test MAE (%)": 4.49
-    },
-    "Decision Tree Reg (depth=7) [P9]": {
-      "Test R2": 0.9282,
-      "Test MAE (%)": 4.41
+    "random_forest": {
+      "max_depth": 14,
+      "min_samples_leaf": 3
     }
   },
   "classification_benchmarks": {
     "Dummy Baseline (Most Freq)": {
       "Accuracy": 0.4294,
-      "Macro F1": 0.1502
+      "Macro F1": 0.1502,
+      "Acute Recall": 0.0
     },
-    "Logistic Regression (C=10.0) [P3/P4]": {
-      "Accuracy": 0.8978,
-      "Macro F1": 0.8854
+    "Logistic Regression (C=100.0)": {
+      "Accuracy": 0.8972,
+      "Macro F1": 0.869,
+      "Acute Precision": 0.8095,
+      "Acute Recall": 0.8095,
+      "Acute F1": 0.8095
     },
-    "SVM Linear (C=5.0) [P8]": {
-      "Accuracy": 0.8994,
-      "Macro F1": 0.8874
+    "SVM RBF (C=5.0, gamma=0.01)": {
+      "Accuracy": 0.8961,
+      "Macro F1": 0.8379,
+      "Acute Precision": 0.7647,
+      "Acute Recall": 0.619,
+      "Acute F1": 0.6842
     },
-    "SVM RBF (C=5.0) [P8]": {
-      "Accuracy": 0.9033,
-      "Macro F1": 0.8442
+    "Random Forest (depth=14, leaf=3)": {
+      "Accuracy": 0.9306,
+      "Macro F1": 0.9246,
+      "Acute Precision": 1.0,
+      "Acute Recall": 0.8571,
+      "Acute F1": 0.9231
     },
-    "Decision Tree (depth=7) [P9]": {
-      "Accuracy": 0.9194,
-      "Macro F1": 0.9073
+    "Voting Classifier (Hard)": {
+      "Accuracy": 0.9067,
+      "Macro F1": 0.8851,
+      "Acute Precision": 0.9412,
+      "Acute Recall": 0.7619,
+      "Acute F1": 0.8421
     },
-    "Random Forest Classifier [P10]": {
-      "Accuracy": 0.9239,
-      "Macro F1": 0.9129
+    "Voting Classifier (Soft)": {
+      "Accuracy": 0.9133,
+      "Macro F1": 0.8829,
+      "Acute Precision": 0.8889,
+      "Acute Recall": 0.7619,
+      "Acute F1": 0.8205
     }
   },
   "confusion_matrices": {
-    "Logistic Regression [P3/P4]": [
+    "Logistic Regression (C=100.0)": [
       [
         716,
         57,
@@ -69,16 +71,16 @@
         0
       ],
       [
-        52,
-        650,
-        33,
+        51,
+        653,
+        31,
         0
       ],
       [
         0,
-        37,
-        233,
-        1
+        38,
+        229,
+        4
       ],
       [
         0,
@@ -87,50 +89,50 @@
         17
       ]
     ],
-    "Decision Tree [P9]": [
+    "SVM RBF (C=5.0, gamma=0.01)": [
       [
-        740,
+        722,
+        51,
+        0,
+        0
+      ],
+      [
+        58,
+        644,
         33,
-        0,
-        0
-      ],
-      [
-        50,
-        655,
-        30,
         0
       ],
       [
         0,
-        27,
-        239,
-        5
+        33,
+        234,
+        4
       ],
       [
         0,
         0,
-        0,
-        21
+        8,
+        13
       ]
     ],
-    "Random Forest Classifier [P10]": [
+    "Random Forest (depth=14, leaf=3)": [
       [
-        746,
-        27,
-        0,
-        0
-      ],
-      [
-        53,
-        658,
-        24,
-        0
-      ],
-      [
-        0,
+        744,
         29,
-        241,
-        1
+        0,
+        0
+      ],
+      [
+        46,
+        669,
+        20,
+        0
+      ],
+      [
+        0,
+        27,
+        244,
+        0
       ],
       [
         0,
@@ -138,58 +140,147 @@
         3,
         18
       ]
+    ],
+    "Voting Classifier (Hard)": [
+      [
+        727,
+        46,
+        0,
+        0
+      ],
+      [
+        53,
+        653,
+        29,
+        0
+      ],
+      [
+        0,
+        34,
+        236,
+        1
+      ],
+      [
+        0,
+        0,
+        5,
+        16
+      ]
+    ],
+    "Voting Classifier (Soft)": [
+      [
+        734,
+        39,
+        0,
+        0
+      ],
+      [
+        45,
+        660,
+        30,
+        0
+      ],
+      [
+        0,
+        35,
+        234,
+        2
+      ],
+      [
+        0,
+        0,
+        5,
+        16
+      ]
     ]
+  },
+  "ordinal_jump_errors": {
+    "Logistic Regression (C=100.0)": {
+      "exact": 1615,
+      "off_by_1": 185,
+      "off_by_2_plus": 0
+    },
+    "SVM RBF (C=5.0, gamma=0.01)": {
+      "exact": 1613,
+      "off_by_1": 187,
+      "off_by_2_plus": 0
+    },
+    "Random Forest (depth=14, leaf=3)": {
+      "exact": 1675,
+      "off_by_1": 125,
+      "off_by_2_plus": 0
+    },
+    "Voting Classifier (Hard)": {
+      "exact": 1632,
+      "off_by_1": 168,
+      "off_by_2_plus": 0
+    },
+    "Voting Classifier (Soft)": {
+      "exact": 1644,
+      "off_by_1": 156,
+      "off_by_2_plus": 0
+    }
   },
   "ablation_study": {
     "Full Model (20 features)": {
-      "Regression R2": 0.9292,
-      "Classification Macro F1": 0.9129
+      "RF Accuracy": 0.9306,
+      "RF Macro F1": 0.9246,
+      "Soft Voting Accuracy": 0.9133,
+      "Soft Voting Macro F1": 0.8829
     },
     "Causal Habits Only (16)": {
-      "Regression R2": 0.9276,
-      "Classification Macro F1": 0.811
+      "RF Accuracy": 0.8722,
+      "RF Macro F1": 0.7938,
+      "Soft Voting Accuracy": 0.8678,
+      "Soft Voting Macro F1": 0.8279
     },
     "Fatigue Metrics Only (4)": {
-      "Regression R2": 0.8534,
-      "Classification Macro F1": 0.8879
+      "RF Accuracy": 0.8983,
+      "RF Macro F1": 0.8847,
+      "Soft Voting Accuracy": 0.9039,
+      "Soft Voting Macro F1": 0.9091
     },
     "Without Bedtime Scroll": {
-      "Regression R2": 0.9292,
-      "Classification Macro F1": 0.9214
+      "RF Accuracy": 0.9283,
+      "RF Macro F1": 0.9151,
+      "Soft Voting Accuracy": 0.9133,
+      "Soft Voting Macro F1": 0.8903
     },
     "Without Swipe Velocity": {
-      "Regression R2": 0.9231,
-      "Classification Macro F1": 0.9027
+      "RF Accuracy": 0.9211,
+      "RF Macro F1": 0.9093,
+      "Soft Voting Accuracy": 0.9139,
+      "Soft Voting Macro F1": 0.8971
     }
   },
   "feature_importance_top7": [
     [
       "dopamine_burnout_index",
-      0.2895
+      0.287
     ],
     [
       "daily_estimated_swipes",
-      0.1912
+      0.1858
     ],
     [
       "task_switch_latency_sec",
-      0.1304
-    ],
-    [
-      "brain_fog_score",
-      0.0669
+      0.1246
     ],
     [
       "daily_short_form_hours",
-      0.0656
+      0.0624
     ],
     [
-      "working_memory_score",
-      0.0412
+      "brain_fog_score",
+      0.0613
     ],
     [
       "short_form_ratio",
-      0.0404
+      0.042
+    ],
+    [
+      "working_memory_score",
+      0.038
     ]
   ]
 }
