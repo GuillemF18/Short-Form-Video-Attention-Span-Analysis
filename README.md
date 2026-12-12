@@ -32,14 +32,10 @@ ML_PROJECT/
 │   ├── kaggle_metadata.json                      # Croissant provenance
 │   └── cleaned_engineered_data.csv               # Prepared 20 X + 2 Y matrix exported by Stage 1
 ├── pipeline/                                     # Clean 4-part chronological workflow
-│   ├── 1_obtain_scrub_explore/
-│   │   └── 1_obtain_scrub_explore.ipynb          # Stage 1: Obtain, Scrub, 20 X Export & Explore
-│   ├── 2_baseline_models_and_tuning/
-│   │   └── 2_baseline_models_and_tuning.ipynb    # Stage 2: Dummy, LogReg, SVM RBF, RF + CV & Appraisal
-│   ├── 3_voting_and_ablation/
-│   │   └── 3_voting_and_ablation.ipynb           # Stage 3: VotingClassifier (Hard vs Soft) & Ablation Studies
-│   └── 4_global_pipeline_summary/
-│       └── 4_global_pipeline_summary.ipynb       # Stage 4: Global Pipeline Summary & Final Conclusions
+│   ├── 1_obtain_scrub_explore.ipynb              # Stage 1: Obtain, Scrub, 20 X Export & Explore
+│   ├── 2_baseline_models_and_tuning.ipynb        # Stage 2: Dummy, LogReg, SVM RBF, RF + CV & Appraisal
+│   ├── 3_voting_and_ablation.ipynb               # Stage 3: VotingClassifier (Hard vs Soft) & Ablation Studies
+│   └── 4_global_pipeline_summary.ipynb           # Stage 4: Global Pipeline Summary & Final Conclusions
 ├── final_project/
 │   ├── figures/                                  # Clean figures (fig1..fig4, fig6..fig9)
 │   ├── models/                                   # Saved .joblib models & pipeline_metrics.json

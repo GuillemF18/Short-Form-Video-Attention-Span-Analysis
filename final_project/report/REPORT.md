@@ -4,7 +4,7 @@
 **Institution:** Autonomous University of Barcelona (UAB) & IIIA-CSIC  
 **Academic Year:** 2026/2026  
 **Authors:** Abril Parages Ripodas *(NIU: 1789076)*, Guillem Fernández Romans *(NIU: 1794663)*  
-**Pipeline Structure:** `pipeline/1_obtain_scrub_explore` → `2_baseline_models_and_tuning` → `3_voting_and_ablation` → `4_global_pipeline_summary`  
+**Pipeline Structure:** `pipeline/1_obtain_scrub_explore.ipynb` → `2_baseline_models_and_tuning.ipynb` → `3_voting_and_ablation.ipynb` → `4_global_pipeline_summary.ipynb`  
 **Deliverable Type:** Final Academic Project Report (5-Page Standard)
 
 ---
