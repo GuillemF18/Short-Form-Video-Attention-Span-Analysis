@@ -78,16 +78,9 @@
         </div>
       </div>
 
-      <!-- Navigation & Controls -->
-      <div class="flex items-center space-x-2 sm:space-x-4">
-        <div class="hidden md:flex items-center bg-slate-100 rounded-lg p-1 text-xs font-semibold text-slate-600">
-          <button id="viewSlideBtn" onclick="setViewMode('slides')" class="px-3 py-1.5 rounded-md bg-white text-brand-700 shadow-xs transition">Slide Deck</button>
-          <button id="viewDashBtn" onclick="setViewMode('dashboard')" class="px-3 py-1.5 rounded-md hover:text-slate-900 transition">Continuous Report</button>
-        </div>
-        <button onclick="toggleSpeakerNotes()" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
-          <svg class="w-4 h-4 mr-1.5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-          <span id="speakerNotesBtnText">Speaker Notes</span>
-        </button>
+      <!-- Slide Count Badge -->
+      <div class="hidden sm:flex items-center px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600">
+        Presentation Deck (9 Slides)
       </div>
     </div>
   </header>
@@ -707,25 +700,6 @@
 
     </div>
 
-    <!-- CONTINUOUS REPORT VIEW (ALTERNATIVE VIEW) -->
-    <div id="dashboardContainer" class="hidden space-y-8 w-full">
-      <!-- Continuous scroll duplicates will be populated or toggled via JS -->
-    </div>
-
-    <!-- SPEAKER NOTES DRAWER -->
-    <div id="speakerNotesDrawer" class="hidden mt-6 bg-slate-900 text-slate-100 p-6 rounded-2xl border border-slate-800 shadow-xl transition-all">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-        <div class="flex items-center space-x-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="font-bold text-xs uppercase tracking-wider text-slate-300">Oral Defense Notes (For Current Slide)</span>
-        </div>
-        <button onclick="toggleSpeakerNotes()" class="text-slate-400 hover:text-white text-xs font-semibold">Close Notes [Esc]</button>
-      </div>
-      <div id="speakerNotesContent" class="text-xs text-slate-300 space-y-2 leading-relaxed">
-        <!-- Dynamically updated based on active slide -->
-      </div>
-    </div>
-
     <!-- SLIDE NAVIGATION CONTROLS -->
     <div id="slideControls" class="mt-8 flex items-center justify-between border-t border-slate-200/80 pt-6">
       <button id="prevBtn" onclick="prevSlide()" class="inline-flex items-center px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs disabled:opacity-40 disabled:cursor-not-allowed">
@@ -759,19 +733,6 @@
   <!-- TRAINED RANDOM FOREST MODEL EXPORT -->
   <script src="assets/rf_model.js"></script>
   <script>
-    // Speaker notes map (Student presentation voice)
-    const speakerNotes = {
-      1: "Hi everyone. Guillem and Abril present our Machine Learning project classifying cognitive_decay_tier (4 ordinal tiers) using Logistic Regression, SVM (RBF), Random Forest, and Voting Classifier (Hard & Soft). Importantly, these 9,000 Kaggle records come from a calibrated synthetic psychophysical simulation (SART) rather than clinical human subjects.",
-      2: "This 3-color visual summarizes how we transform the 19 raw CSV columns into 20 input features in X (blue: 12 numeric, 3 engineered, 5 one-hot), 3 excluded columns (red: participant_id, sustained_attention_span_sec leakage, bedtime_scroll_min), and 2 target columns (green).",
-      3: "Here is the distribution of cognitive_decay_tier: Normal (3,863) and Mild (3,677) dominate (83.8%), while Severe is 1,355 and Acute is only 105 (1.17%, 21 in Test). Because Dummy gets 42.94% Accuracy with 0.1502 Macro F1, we discard Accuracy from here on and use Macro F1 solely across every model.",
-      4: "Before tuning, we evaluated default parameters strictly with Macro F1 against our 0.1502 Dummy floor: LogReg (0.8630), SVM RBF (0.8285), and unconstrained Random Forest (0.9268, though memorizing 100% of Train), proving why CV tuning is essential.",
-      5: "We tuned metaparameters via GridSearchCV optimizing Macro F1 on Train only: LogReg C (L2 strength), SVM RBF (C x gamma boundary smoothness), and Random Forest (max_depth x min_samples_leaf pruning). Tuned LogReg reaches 0.8690 F1, SVM RBF 0.8379, and Random Forest (depth=14, leaf=3) leads at 0.9246 Macro F1.",
-      6: "Comparing all models via Macro F1 including Voting ensembles: Hard Voting (0.8851) and Soft Voting (0.8829) tie closely (16/21 Acute), while Random Forest peaks at 0.9246 Macro F1 (18/21 Acute at 100% precision) with zero severity-jump errors.",
-      7: "Our 3-subset ablation study confirms that combining neuro-fatigue metrics with causal habits lifts RF Macro F1 from 0.7938 to 0.9246, while Soft Voting outperforms RF on the low-collinearity 4-fatigue subset (0.9091 vs 0.8847).",
-      8: "This live classifier runs our actual trained 100-tree Random Forest directly in the browser, outputting only the predicted severity tier and exact ensemble class probabilities.",
-      9: "Conclusion: we validated our classification workflow across all 4 pipeline stages on this synthetic SART cohort."
-    };
-
     let currentSlide = 1;
     const totalSlides = 9;
 
@@ -832,54 +793,6 @@
           d.className = 'w-2 h-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all';
         }
       });
-
-      // Update speaker notes
-      document.getElementById('speakerNotesContent').innerHTML = `<p>${speakerNotes[currentSlide] || ''}</p>`;
-    }
-
-    function toggleSpeakerNotes() {
-      const drawer = document.getElementById('speakerNotesDrawer');
-      const btnText = document.getElementById('speakerNotesBtnText');
-      if (drawer.classList.contains('hidden')) {
-        drawer.classList.remove('hidden');
-        btnText.innerText = 'Hide Notes';
-      } else {
-        drawer.classList.add('hidden');
-        btnText.innerText = 'Speaker Notes';
-      }
-    }
-
-    function setViewMode(mode) {
-      const slideCont = document.getElementById('slidesContainer');
-      const dashCont = document.getElementById('dashboardContainer');
-      const slideControls = document.getElementById('slideControls');
-      const slideBtn = document.getElementById('viewSlideBtn');
-      const dashBtn = document.getElementById('viewDashBtn');
-
-      if (mode === 'slides') {
-        slideCont.classList.remove('hidden');
-        dashCont.classList.add('hidden');
-        slideControls.classList.remove('hidden');
-        slideBtn.className = 'px-3 py-1.5 rounded-md bg-white text-brand-700 shadow-xs transition';
-        dashBtn.className = 'px-3 py-1.5 rounded-md hover:text-slate-900 transition';
-        updateSlideDisplay();
-      } else {
-        slideCont.classList.add('hidden');
-        dashCont.classList.remove('hidden');
-        slideControls.classList.add('hidden');
-        dashBtn.className = 'px-3 py-1.5 rounded-md bg-white text-brand-700 shadow-xs transition';
-        slideBtn.className = 'px-3 py-1.5 rounded-md hover:text-slate-900 transition';
-
-        // Render all slides sequentially in dashboard container
-        dashCont.innerHTML = '';
-        const allSlides = document.querySelectorAll('.slide');
-        allSlides.forEach(s => {
-          const clone = s.cloneNode(true);
-          clone.classList.add('active');
-          clone.style.display = 'block';
-          dashCont.appendChild(clone);
-        });
-      }
     }
 
     // Keyboard navigation
@@ -888,9 +801,6 @@
         nextSlide();
       } else if (e.key === 'ArrowLeft') {
         prevSlide();
-      } else if (e.key === 'Escape') {
-        const drawer = document.getElementById('speakerNotesDrawer');
-        if (!drawer.classList.contains('hidden')) toggleSpeakerNotes();
       }
     });
 
