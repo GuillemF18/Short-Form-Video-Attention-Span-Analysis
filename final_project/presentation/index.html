@@ -386,10 +386,10 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- Left: Why We Tested These Metaparameters -->
             <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-              <div class="font-bold text-slate-900 text-sm">Why We Explored These Metaparameters:</div>
-              <p class="text-slate-600">• <strong>LogReg (<code>C</code> ∈ [0.001..100], 5-fold):</strong> Sweeps inverse L2 strength to test tight shrinkage against collinearity (<em>r</em> ≈ 0.90–0.95) vs. looser class boundaries.</p>
-              <p class="text-slate-600">• <strong>SVM RBF (<code>C</code>, <code>gamma</code>, 3-fold):</strong> Balances soft-margin error penalty (<code>C</code>) and Gaussian kernel width (<code>gamma</code>: smooth global vs. narrow pockets).</p>
-              <p class="text-slate-600">• <strong>Random Forest (<code>max_depth</code>, <code>min_samples_leaf</code>, 3-fold):</strong> Prunes tree complexity to stop deep leaves from overfitting borderline threshold noise.</p>
+              <div class="font-bold text-slate-900 text-sm">Why These Metaparameters (Chosen From Data &amp; EDA):</div>
+              <p class="text-slate-600">• <strong>LogReg (C: 0.001 → 100):</strong> High feature correlation (<em>r</em> ≈ 0.90–0.95) means testing strong penalties (small C, stabilizes weights) vs. weak penalties (large C, sharper linear boundaries).</p>
+              <p class="text-slate-600">• <strong>SVM RBF (C: 0.5–10, gamma around 0.05):</strong> With 20 scaled features, default gamma = 1/20 = 0.05; searching 0.01–0.1 adjusts curve smoothness while C sets tolerance for borderline overlap.</p>
+              <p class="text-slate-600">• <strong>Random Forest (depth: 6–14 vs None, leaf: 1–5):</strong> Depth up to ~log₂(7,200) ≈ 13 captures all splits without memorizing; tiny leaves (1–5) are required since <em>Acute</em> only has 84 Train cases.</p>
             </div>
 
             <!-- Right: Final Tuned Results Table -->
@@ -648,14 +648,6 @@
                     <div class="w-full bg-slate-800 rounded-full h-2"><div id="probAcuBar" class="bg-rose-500 h-2 rounded-full transition-all duration-200" style="width: 0%;"></div></div>
                   </div>
                 </div>
-              </div>
-
-              <!-- Interpretation card -->
-              <div id="recommendationBox" class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs text-xs space-y-1">
-                <div class="font-bold text-slate-800">Classification Interpretation</div>
-                <p id="recommendationText" class="text-slate-600 leading-relaxed">
-                  Adjust the behavioral and neuro-fatigue sliders (or load a Test Set preset) to inspect how the trained Random Forest assigns class probabilities across the 4 ordinal tiers.
-                </p>
               </div>
             </div>
           </div>
@@ -1092,22 +1084,17 @@
       document.getElementById('probAcuBar').style.width = `${pAcute.toFixed(1)}%`;
 
       let badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-      let note = 'Trained Random Forest places this profile in Normal / Intact Focus.';
       if (predTier.includes('Mild')) {
         badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
-        note = 'Trained Random Forest detects moderate habit/fatigue elevation consistent with Mild Attentional Strain.';
       } else if (predTier.includes('Severe')) {
         badgeClass = 'bg-orange-500/20 text-orange-300 border-orange-500/30';
-        note = 'High dopamine burnout, task-switch latency, and swiping volume push the ensemble into Severe Focus Fragmentation.';
       } else if (predTier.includes('Acute')) {
         badgeClass = 'bg-rose-500/20 text-rose-300 border-rose-500/30';
-        note = 'Extreme cumulative burnout and usage intensity trigger the Acute Brain Rot / Executive Burnout triage boundary.';
       }
 
       const badge = document.getElementById('outTierBadge');
       badge.className = `inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-extrabold border ${badgeClass}`;
       badge.innerText = predTier;
-      document.getElementById('recommendationText').innerText = note;
     }
 
     // Initialize on window load
