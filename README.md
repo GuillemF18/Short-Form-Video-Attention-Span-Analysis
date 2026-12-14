@@ -37,10 +37,11 @@ ML_PROJECT/
 │   ├── 3_voting_and_ablation.ipynb               # Stage 3: VotingClassifier (Hard vs Soft) & Ablation Studies
 │   └── 4_global_pipeline_summary.ipynb           # Stage 4: Global Pipeline Summary & Final Conclusions
 ├── final_project/
-│   ├── figures/                                  # Clean figures (fig1..fig4, fig6..fig9)
+│   ├── figures/                                  # Clean figures (fig1..fig4, fig6..fig9, nb2 tuning)
 │   ├── models/                                   # Saved .joblib models & pipeline_metrics.json
-│   ├── presentation/index.html                   # Interactive Web Presentation & Live Simulator
-│   └── report/REPORT.md                          # Formal 5-Page Academic Report
+│   ├── presentation/index.html                   # 9-Slide Interactive Presentation + Live Trained RF
+│   └── report/REPORT.md                          # Formal 5-Page Academic Report (with Figures, No Code)
+├── GUION_PRESENTACION.md                         # Complete Spanish Slide-by-Slide Script & Q&A Defense Guide
 ├── Project Instructions (teacher).pdf
 ├── README.md
 ├── requirements.txt
