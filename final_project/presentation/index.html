@@ -302,19 +302,16 @@
             <!-- Right: How Imbalance Shapes Our Pipeline -->
             <div class="lg:col-span-5 space-y-3 text-xs">
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <h4 class="font-bold text-slate-900 text-sm mb-1">1. Stratified 80/20 Partition</h4>
-                <p class="text-slate-600">Random splits risk dropping rare cases; stratification locks exact class ratios in Train (<code>7,200</code>) and preserves all <strong>21 Acute cases</strong> in Test (<code>1,800</code>).</p>
+                <h4 class="font-bold text-slate-900 text-sm">1. Stratification (80/20 Split)</h4>
               </div>
-              <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
-                <h4 class="font-bold text-rose-900 text-sm mb-1">2. Accuracy Paradox Risk</h4>
-                <p class="text-rose-900/90"><code>Normal + Mild</code> make up <strong>83.8%</strong> of data. Predicting <em>Normal</em> blindly gets <strong>42.94%</strong> Accuracy (only <strong>0.1502 Macro F1</strong>), and 0% Acute recall still looks ~<strong>98.8%</strong> accurate.</p>
-              </div>
-              <div class="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200">
-                <h4 class="font-bold text-indigo-950 text-sm mb-1">3. Why We Discard Accuracy</h4>
-                <p class="text-indigo-900"><strong>Accuracy</strong> weights every person equally (majority dominates). <strong>Macro F1</strong> weights all 4 tiers equally (<code>25%</code> each), forcing models to detect <code>Acute</code>. <strong>From Slide 4 on, we evaluate solely with Macro F1.</strong></p>
+              <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                <h4 class="font-bold text-rose-900 text-sm">2. Accuracy Paradox (Accuracy ❌ | Macro F1 ✅)</h4>
+                <div class="text-rose-900/90 space-y-1 font-medium">
+                  <div>• Blindly predicting <em>Normal</em> → <strong>42.94% Accuracy</strong> vs. <strong>0.1502 Macro F1</strong></div>
+                </div>
               </div>
               <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-                <h4 class="font-bold text-emerald-900 text-sm mb-1">4. Cross-Validation Objective</h4>
+                <h4 class="font-bold text-emerald-900 text-sm mb-1">3. Cross-Validation Objective</h4>
                 <p class="text-emerald-900/90">All hyperparameter searches optimize <strong>Macro F1</strong> on Train rather than Accuracy.</p>
               </div>
             </div>
@@ -335,56 +332,34 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-            <!-- Left: Preliminary Results Table + Untuned Default Parameters -->
-            <div class="lg:col-span-6 space-y-4">
-              <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
-                    <tr>
-                      <th class="p-3">Preliminary Model (Defaults)</th>
-                      <th class="p-3">Test Macro F1</th>
-                      <th class="p-3">Acute Recall (21)</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 text-slate-700">
-                    <tr class="bg-slate-50/70"><td class="p-3 font-semibold">Dummy (Majority Class)</td><td class="p-3 font-mono text-rose-600 font-bold">0.1502</td><td class="p-3 font-mono">0/21 (0.00)</td></tr>
-                    <tr><td class="p-3 font-semibold">Logistic Regression (C = 1.0)</td><td class="p-3 font-mono">0.8630</td><td class="p-3 font-mono">15/21 (0.71)</td></tr>
-                    <tr><td class="p-3 font-semibold">SVM RBF (C = 1.0, scale)</td><td class="p-3 font-mono">0.8285</td><td class="p-3 font-mono">12/21 (0.57)</td></tr>
-                    <tr class="bg-emerald-50/70 font-bold text-emerald-950"><td class="p-3">Random Forest (100 trees, depth=None)</td><td class="p-3 font-mono text-emerald-700">0.9268</td><td class="p-3 font-mono">19/21 (0.90)</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                <div class="font-bold text-slate-900 text-sm">Default Parameters Used in Preliminary Run:</div>
-                <ul class="space-y-1.5 text-slate-600 list-disc pl-4">
-                  <li><strong>Dummy:</strong> Majority-class rule (always predicts <em>Normal</em>).</li>
-                  <li><strong>LogReg:</strong> Standard L2 regularization (C = 1.0), max 2,000 iterations.</li>
-                  <li><strong>SVM RBF:</strong> Radial kernel, C = 1.0, automatic scale gamma (1/20 = 0.05).</li>
-                  <li><strong>Random Forest:</strong> 100 entropy trees, unconstrained depth, min 1 sample per leaf (memorized 100% of Train).</li>
-                </ul>
-              </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+            <!-- Left: Preliminary Results Table (Macro F1 Only) -->
+            <div class="lg:col-span-6 overflow-x-auto rounded-2xl border border-slate-200 flex flex-col justify-center bg-white">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-xs">
+                  <tr>
+                    <th class="p-4">Preliminary Model (Defaults)</th>
+                    <th class="p-4">Test Macro F1</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr class="bg-slate-50/70"><td class="p-4 font-semibold">Dummy (Majority Class)</td><td class="p-4 font-mono text-rose-600 font-bold">0.1502</td></tr>
+                  <tr><td class="p-4 font-semibold">Logistic Regression (C = 1.0)</td><td class="p-4 font-mono font-semibold">0.8630</td></tr>
+                  <tr><td class="p-4 font-semibold">SVM RBF (C = 1.0, gamma = scale)</td><td class="p-4 font-mono font-semibold">0.8285</td></tr>
+                  <tr class="bg-emerald-50/70 font-bold text-emerald-950"><td class="p-4">Random Forest (100 trees, depth = None)</td><td class="p-4 font-mono text-emerald-700">0.9268</td></tr>
+                </tbody>
+              </table>
             </div>
 
-            <!-- Right: Why We Chose & How We Use Each Metric -->
-            <div class="lg:col-span-6 space-y-3 text-xs">
-              <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
-                <h4 class="font-bold text-indigo-950 text-sm mb-1">1. Dummy Baseline → Sanity Floor (0.1502)</h4>
-                <p class="text-indigo-900">Proves models extract real behavioral signal: jumping from <code>0.1502</code> to <code>0.83–0.93</code> confirms learning beyond class frequencies.</p>
-              </div>
-              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-                <h4 class="font-bold text-emerald-950 text-sm mb-1">2. Macro F1 → Sole Primary Metric</h4>
-                <p class="text-emerald-900">Accuracy is completely discarded after the Paradox check; Macro F1 gives equal <code>25%</code> weight to every severity tier.</p>
-              </div>
-              <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
-                <h4 class="font-bold text-blue-950 text-sm mb-1">3. Acute Recall &amp; Confusion Matrix → Safety Audit</h4>
-                <p class="text-blue-900">Tracks how many of the 21 critical <em>Acute</em> cases are detected and verifies zero catastrophic multi-tier jump errors.</p>
-              </div>
-              <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
-                <h4 class="font-bold text-amber-950 text-sm mb-1">4. Why Tuned Exploration Is Still Needed</h4>
-                <p class="text-amber-900">Untuned LogReg missed 6/21 <em>Acute</em> cases (<code>0.71</code> recall) and SVM missed 9/21 (<code>0.57</code>), while unconstrained RF overfit Train (100%), motivating regularization tuning.</p>
-              </div>
+            <!-- Right: Default Parameters Used -->
+            <div class="lg:col-span-6 p-6 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-3 flex flex-col justify-center">
+              <div class="font-bold text-slate-900 text-base">Default Parameters Used in Preliminary Run</div>
+              <ul class="space-y-2.5 text-slate-600 list-disc pl-5">
+                <li><strong>Dummy:</strong> Majority-class rule (always predicts <em>Normal</em>).</li>
+                <li><strong>LogReg:</strong> Standard L2 regularization (C = 1.0), max 2,000 iterations.</li>
+                <li><strong>SVM RBF:</strong> Radial kernel, C = 1.0, automatic scale gamma (1/20 = 0.05).</li>
+                <li><strong>Random Forest:</strong> 100 entropy trees, unconstrained depth, min 1 sample per leaf (memorized 100% of Train).</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -425,14 +400,13 @@
                     <th class="p-2.5">Tuned Model</th>
                     <th class="p-2.5">Best CV Params</th>
                     <th class="p-2.5">Test Macro F1</th>
-                    <th class="p-2.5">Acute Hits</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
-                  <tr><td class="p-2.5 font-medium">Dummy Baseline</td><td class="p-2.5 font-mono">Majority Class</td><td class="p-2.5 font-mono">0.1502</td><td class="p-2.5 font-mono">0/21</td></tr>
-                  <tr><td class="p-2.5 font-medium">Logistic Regression</td><td class="p-2.5 font-mono">C = 100.0</td><td class="p-2.5 font-mono">0.8690</td><td class="p-2.5 font-mono">17/21</td></tr>
-                  <tr><td class="p-2.5 font-medium">SVM RBF</td><td class="p-2.5 font-mono">C=5.0, gamma=0.01</td><td class="p-2.5 font-mono">0.8379</td><td class="p-2.5 font-mono">13/21</td></tr>
-                  <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2.5">Random Forest (100 trees)</td><td class="p-2.5 font-mono">depth=14, leaf=3</td><td class="p-2.5 font-mono text-brand-700">0.9246</td><td class="p-2.5 font-mono text-brand-700">18/21 (100% prec.)</td></tr>
+                  <tr><td class="p-2.5 font-medium">Dummy Baseline</td><td class="p-2.5 font-mono">Majority Class</td><td class="p-2.5 font-mono">0.1502</td></tr>
+                  <tr><td class="p-2.5 font-medium">Logistic Regression</td><td class="p-2.5 font-mono">C = 100.0</td><td class="p-2.5 font-mono">0.8690</td></tr>
+                  <tr><td class="p-2.5 font-medium">SVM RBF</td><td class="p-2.5 font-mono">C=5.0, gamma=0.01</td><td class="p-2.5 font-mono">0.8379</td></tr>
+                  <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2.5">Random Forest (100 trees)</td><td class="p-2.5 font-mono">depth=14, leaf=3</td><td class="p-2.5 font-mono text-brand-700">0.9246</td></tr>
                 </tbody>
               </table>
             </div>
@@ -498,14 +472,8 @@
                   <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
                   <div class="p-1.5 bg-slate-50 text-slate-300 rounded">0</div>
                   <div class="p-1.5 bg-slate-100 text-slate-600 rounded">3</div>
-                  <div class="p-1.5 bg-rose-200 text-rose-950 font-bold rounded">18</div>
+                  <div class="p-1.5 bg-emerald-100 text-emerald-900 font-bold rounded">18</div>
                 </div>
-              </div>
-
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-                <div class="font-bold text-slate-900">Triage Efficacy &amp; Voting Insight:</div>
-                <p>• <strong>Random Forest Peaks:</strong> <strong>0.9246 Macro F1</strong>, catching <strong>18/21 Acute</strong> with <strong>100% precision</strong> and <strong>0</strong> cross-tier jumps.</p>
-                <p>• <strong>Voting Ensembles:</strong> Hard Voting (<strong>0.8851</strong>) and Soft Voting (<strong>0.8829</strong>) match closely in Macro F1 (16/21 Acute), yet equal-weight voting lets the two weaker models outvote RF on rare boundary cases.</p>
               </div>
             </div>
           </div>
@@ -529,7 +497,7 @@
             <!-- Feature Importance -->
             <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
               <h3 class="text-sm font-bold text-slate-800 mb-2">Random Forest Feature Importance (Top Features)</h3>
-              <p class="text-xs text-slate-500 mb-4">Relative Gini impurity reduction</p>
+              <p class="text-xs text-slate-500 mb-4">Relative entropy impurity reduction</p>
               <div class="h-60 sm:h-64">
                 <canvas id="featImpChart"></canvas>
               </div>
@@ -537,7 +505,7 @@
 
             <!-- Ablation Studies -->
             <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-              <h3 class="text-sm font-bold text-slate-800 mb-2">Ablation Studies: Degradation Across Subsets</h3>
+              <h3 class="text-sm font-bold text-slate-800 mb-2">Ablation Studies: Subsets Comparison</h3>
               <p class="text-xs text-slate-500 mb-4">Random Forest Macro F1 vs Soft Voting Macro F1</p>
               <div class="h-60 sm:h-64">
                 <canvas id="ablationChart"></canvas>
@@ -548,16 +516,16 @@
           <!-- Bottom takeaway row -->
           <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="p-4 rounded-xl bg-white border border-slate-200">
-              <span class="font-bold text-brand-600">1. Swipe Velocity &gt; Bedtime Scroll:</span>
-              <p class="text-slate-600 mt-1">Ablating swipe velocity drops RF Macro F1 from 0.9246 to <strong>0.9093</strong> (-0.0153), vs 0.9151 (-0.0095) when removing bedtime scrolling.</p>
+              <span class="font-bold text-purple-600">1. Habit + Fatigue Synergism:</span>
+              <p class="text-slate-600 mt-1">Adding the 4 neuro-fatigue metrics to causal habits (16) boosts Random Forest Macro F1 from <strong>0.7938 to 0.9246</strong> (+0.1308 gain).</p>
             </div>
             <div class="p-4 rounded-xl bg-white border border-slate-200">
               <span class="font-bold text-emerald-600">2. Soft Voting Shines on Clean Subsets:</span>
               <p class="text-slate-600 mt-1">With only the 4 low-collinearity neuro-fatigue metrics, Soft Voting reaches <strong>0.9091 Macro F1</strong>, beating Random Forest (0.8847).</p>
             </div>
             <div class="p-4 rounded-xl bg-white border border-slate-200">
-              <span class="font-bold text-purple-600">3. Habit + Fatigue Synergism:</span>
-              <p class="text-slate-600 mt-1">Adding the 4 neuro-fatigue metrics to causal habits (16) boosts Random Forest Macro F1 from <strong>0.7938 to 0.9246</strong> (+0.1308 gain).</p>
+              <span class="font-bold text-brand-600">3. Top Entropy Drivers:</span>
+              <p class="text-slate-600 mt-1"><code>dopamine_burnout_index</code> (28.7%), <code>daily_estimated_swipes</code> (18.6%), and <code>task_switch_latency_sec</code> (12.5%) drive ~60% of splits.</p>
             </div>
           </div>
         </div>
@@ -865,7 +833,7 @@
       4: "Before tuning, we evaluated default parameters strictly with Macro F1 against our 0.1502 Dummy floor: LogReg (0.8630, 15/21 Acute), SVM RBF (0.8285, 12/21 Acute), and unconstrained Random Forest (0.9268, though memorizing 100% of Train), proving why CV tuning is essential.",
       5: "We tuned metaparameters via GridSearchCV optimizing Macro F1 on Train only: LogReg C (L2 strength), SVM RBF (C x gamma boundary smoothness), and Random Forest (max_depth x min_samples_leaf pruning). Tuned LogReg reaches 0.8690 F1 (17/21 Acute), SVM RBF 0.8379 (13/21), and Random Forest (depth=14, leaf=3) leads at 0.9246 Macro F1 (18/21 Acute, 100% precision).",
       6: "Comparing all models via Macro F1 including Voting ensembles: Hard Voting (0.8851) and Soft Voting (0.8829) tie closely (16/21 Acute), while Random Forest peaks at 0.9246 Macro F1 (18/21 Acute at 100% precision) with zero severity-jump errors.",
-      7: "Our ablation study confirms that combining neuro-fatigue metrics with habits lifts RF Macro F1 from 0.7938 to 0.9246, Soft Voting outperforms RF on the clean 4-fatigue subset (0.9091), and swipe velocity impacts decay more than bedtime scrolling.",
+      7: "Our 3-subset ablation study confirms that combining neuro-fatigue metrics with causal habits lifts RF Macro F1 from 0.7938 to 0.9246, while Soft Voting outperforms RF on the low-collinearity 4-fatigue subset (0.9091 vs 0.8847).",
       8: "Live heuristic risk simulator illustrating approximate risk sensitivity across behavioral sliders.",
       9: "Interactive cohort explorer for filtering and inspecting individual sample records.",
       10: "Conclusion: we validated our classification workflow across all 4 pipeline stages on this synthetic SART cohort."
@@ -1053,17 +1021,17 @@
         new Chart(ctxAbl, {
           type: 'bar',
           data: {
-            labels: ['Full Set (20)', 'Causal Habits (16)', 'Fatigue Only (4)', 'No Bedtime Scroll', 'No Swipe Velocity'],
+            labels: ['Full Model (20)', 'Causal Habits Only (16)', 'Fatigue Metrics Only (4)'],
             datasets: [
               {
                 label: 'Random Forest Macro F1',
-                data: [0.9246, 0.7938, 0.8847, 0.9151, 0.9093],
+                data: [0.9246, 0.7938, 0.8847],
                 backgroundColor: '#f59e0b',
                 borderRadius: 6
               },
               {
                 label: 'Soft Voting Macro F1',
-                data: [0.8829, 0.8279, 0.9091, 0.8903, 0.8971],
+                data: [0.8829, 0.8279, 0.9091],
                 backgroundColor: '#10b981',
                 borderRadius: 6
               }

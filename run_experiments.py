@@ -228,15 +228,11 @@ def main():
     fatigue_names = {'working_memory_score', 'task_switch_latency_sec', 'brain_fog_score', 'dopamine_burnout_index'}
     causal_habits_indices = [i for i, f in enumerate(all_features) if f not in fatigue_names]
     fatigue_only_indices = [i for i, f in enumerate(all_features) if f in fatigue_names]
-    no_bedtime_indices = [i for i, f in enumerate(all_features) if f != 'bedtime_scroll_hours']
-    no_swipes_indices = [i for i, f in enumerate(all_features) if f not in {'swipes_per_minute', 'daily_estimated_swipes'}]
 
     ablation_experiments = {
         'Full Model (20 features)': list(range(len(all_features))),
         'Causal Habits Only (16)': causal_habits_indices,
         'Fatigue Metrics Only (4)': fatigue_only_indices,
-        'Without Bedtime Scroll': no_bedtime_indices,
-        'Without Swipe Velocity': no_swipes_indices
     }
 
     ablation_results = {}
@@ -425,7 +421,7 @@ def main():
     ax.set_yticklabels(abl_labels)
     ax.set_xlim(0.70, 0.96)
     ax.set_xlabel('Test Macro F1-Score')
-    ax.set_title('Ablation Study: Causal Habits vs. Neuro-Fatigue & Swipe Velocity', fontsize=12, fontweight='bold', pad=28)
+    ax.set_title('Ablation Study: Full Model vs. Causal Habits vs. Neuro-Fatigue', fontsize=12, fontweight='bold', pad=28)
     ax.legend(bbox_to_anchor=(0.5, 1.01), loc='lower center', ncol=2, frameon=True)
     plt.tight_layout()
     save_fig(fig, 'fig9_ablation_study.png')

@@ -62,7 +62,7 @@ ML_PROJECT/
 | **Voting Classifier (`Hard`)** | 0.8851 | 0.94 | 76.2% (`16/21`) | **0** |
 | **Voting Classifier (`Soft`)** | 0.8829 | 0.89 | 76.2% (`16/21`) | **0** |
 
-* **Ablation & Interpretability:** Adding the 4 neuro-fatigue indicators boosts Random Forest Macro F1 from `0.7938` (`Causal Habits Only 16`) to **`0.9246`**. Removing `Swipe Velocity` degrades RF F1 (`0.9093`) more than removing `Bedtime Scroll` (`0.9151`), and on the clean 4-feature fatigue subset `Soft Voting` (`0.9091`) beats `Random Forest` (`0.8847`).
+* **Ablation & Interpretability:** Adding the 4 neuro-fatigue indicators boosts Random Forest Macro F1 from `0.7938` (`Causal Habits Only 16`) to **`0.9246`** (`Full Model 20`), while on the clean 4-feature fatigue subset (`Fatigue Metrics Only 4`) `Soft Voting` (`0.9091`) beats `Random Forest` (`0.8847`).
 
 ### Quick-Start Reproduction
 ```bash

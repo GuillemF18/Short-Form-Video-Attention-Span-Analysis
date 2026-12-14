@@ -227,14 +227,6 @@
     "Fatigue Metrics Only (4)": {
       "RF Macro F1": 0.8847,
       "Soft Voting Macro F1": 0.9091
-    },
-    "Without Bedtime Scroll": {
-      "RF Macro F1": 0.9151,
-      "Soft Voting Macro F1": 0.8903
-    },
-    "Without Swipe Velocity": {
-      "RF Macro F1": 0.9093,
-      "Soft Voting Macro F1": 0.8971
     }
   },
   "feature_importance_top7": [
