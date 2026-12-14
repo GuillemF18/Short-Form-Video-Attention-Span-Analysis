@@ -557,62 +557,62 @@
                 </div>
               </div>
 
-              <!-- Slider 1 -->
+              <!-- Slider 1: Top RF #1 (28.70%) -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Daily Short-Form Hours</span>
-                  <span id="valDailyHours" class="text-brand-600 font-bold">2.8 hrs/day</span>
-                </div>
-                <input id="inDailyHours" type="range" min="0.3" max="10.0" step="0.1" value="2.8" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-              </div>
-
-              <!-- Slider 2 -->
-              <div>
-                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Swipe Velocity (Swipes / min)</span>
-                  <span id="valSwipes" class="text-brand-600 font-bold">5.3 /min</span>
-                </div>
-                <input id="inSwipes" type="range" min="2.1" max="20.0" step="0.2" value="5.3" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-              </div>
-
-              <!-- Slider 3 -->
-              <div>
-                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Dopamine Burnout Index (Top RF Driver: 28.7%)</span>
+                  <span>1. Dopamine Burnout Index <span class="text-slate-400 font-normal">(28.7%)</span></span>
                   <span id="valDopamine" class="text-brand-600 font-bold">30.5</span>
                 </div>
                 <input id="inDopamine" type="range" min="5.0" max="98.5" step="0.5" value="30.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
-              <!-- Slider 4 -->
+              <!-- Slider 2: Top RF #2 (18.58%) -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Task-Switch Latency (Top RF Driver #3: 12.5%)</span>
+                  <span>2. Daily Estimated Swipes <span class="text-slate-400 font-normal">(18.6%)</span></span>
+                  <span id="valDailySwipes" class="text-brand-600 font-bold">931 swipes</span>
+                </div>
+                <input id="inDailySwipes" type="range" min="50" max="12600" step="25" value="931" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+              </div>
+
+              <!-- Slider 3: Top RF #3 (12.46%) -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>3. Task-Switch Latency <span class="text-slate-400 font-normal">(12.5%)</span></span>
                   <span id="valLatency" class="text-brand-600 font-bold">8.5 sec</span>
                 </div>
                 <input id="inLatency" type="range" min="2.0" max="32.0" step="0.2" value="8.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
-              <!-- Slider 5 -->
+              <!-- Slider 4: Top RF #4 (6.24%) -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Brain Fog Score</span>
+                  <span>4. Daily Short-Form Hours <span class="text-slate-400 font-normal">(6.2%)</span></span>
+                  <span id="valDailyHours" class="text-brand-600 font-bold">2.8 hrs/day</span>
+                </div>
+                <input id="inDailyHours" type="range" min="0.3" max="10.5" step="0.1" value="2.8" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+              </div>
+
+              <!-- Slider 5: Top RF #5 (6.13%) -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>5. Brain Fog Score <span class="text-slate-400 font-normal">(6.1%)</span></span>
                   <span id="valBrainFog" class="text-brand-600 font-bold">3.3 / 10</span>
                 </div>
                 <input id="inBrainFog" type="range" min="1.0" max="10.0" step="0.1" value="3.3" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
-              <!-- Slider 6 -->
+              <!-- Slider 6: Top RF #6 (4.20%) -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Nightly Sleep Duration</span>
-                  <span id="valSleep" class="text-brand-600 font-bold">7.2 hrs</span>
+                  <span>6. Short-Form Ratio <span class="text-slate-400 font-normal">(4.2%)</span></span>
+                  <span id="valRatio" class="text-brand-600 font-bold">0.43</span>
                 </div>
-                <input id="inSleep" type="range" min="3.5" max="9.5" step="0.1" value="7.2" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+                <input id="inRatio" type="range" min="0.06" max="0.81" step="0.01" value="0.43" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
               <p class="text-[11px] text-slate-500 pt-1">
-                * Updates <code class="font-mono">daily_estimated_swipes</code> &amp; <code class="font-mono">short_form_ratio</code> dynamically; remaining features are fixed at training medians and scaled via the exact Train <code class="font-mono">StandardScaler</code>.
+                * Sliders match Slide 7's top 6 most decisive features in exact importance order; remaining 14 features use training medians (or the selected Test preset) and are scaled via the exact Train StandardScaler.
               </p>
             </div>
 
@@ -982,63 +982,51 @@
     // ==========================================
     // REAL TRAINED RANDOM FOREST INFERENCE
     // ==========================================
-    let currentBedtimeOverride = null;
-    let currentWmOverride = null;
+    let activeBaseProfile = null;
 
     function applyPreset(tierName) {
       const m = window.TRAINED_RF_MODEL;
       if (!m || !m.presets || !m.presets[tierName]) return;
       const p = m.presets[tierName];
-      document.getElementById('inDailyHours').value = p.daily_short_form_hours;
-      document.getElementById('inSwipes').value = p.swipes_per_minute;
+      activeBaseProfile = { ...p };
       document.getElementById('inDopamine').value = p.dopamine_burnout_index;
+      document.getElementById('inDailySwipes').value = Math.round(p.daily_estimated_swipes);
       document.getElementById('inLatency').value = p.task_switch_latency_sec;
+      document.getElementById('inDailyHours').value = p.daily_short_form_hours;
       document.getElementById('inBrainFog').value = p.brain_fog_score;
-      document.getElementById('inSleep').value = p.total_sleep_hours;
-      currentBedtimeOverride = p.bedtime_scroll_hours;
-      currentWmOverride = p.working_memory_score;
-      runLiveInference(true);
+      document.getElementById('inRatio').value = p.short_form_ratio.toFixed(2);
+      runLiveInference();
     }
 
-    function runLiveInference(fromPreset = false) {
-      if (!fromPreset) {
-        currentBedtimeOverride = null;
-        currentWmOverride = null;
-      }
-      const hours = parseFloat(document.getElementById('inDailyHours').value);
-      const swipes = parseFloat(document.getElementById('inSwipes').value);
+    function runLiveInference() {
       const dopamine = parseFloat(document.getElementById('inDopamine').value);
+      const dailySwipes = parseFloat(document.getElementById('inDailySwipes').value);
       const latency = parseFloat(document.getElementById('inLatency').value);
+      const hours = parseFloat(document.getElementById('inDailyHours').value);
       const brainFog = parseFloat(document.getElementById('inBrainFog').value);
-      const sleep = parseFloat(document.getElementById('inSleep').value);
+      const ratio = parseFloat(document.getElementById('inRatio').value);
 
-      document.getElementById('valDailyHours').innerText = `${hours.toFixed(1)} hrs/day`;
-      document.getElementById('valSwipes').innerText = `${swipes.toFixed(1)} /min`;
       document.getElementById('valDopamine').innerText = `${dopamine.toFixed(1)}`;
+      document.getElementById('valDailySwipes').innerText = `${Math.round(dailySwipes).toLocaleString()} swipes`;
       document.getElementById('valLatency').innerText = `${latency.toFixed(1)} sec`;
+      document.getElementById('valDailyHours').innerText = `${hours.toFixed(1)} hrs/day`;
       document.getElementById('valBrainFog').innerText = `${brainFog.toFixed(1)} / 10`;
-      document.getElementById('valSleep').innerText = `${sleep.toFixed(1)} hrs`;
+      document.getElementById('valRatio').innerText = `${ratio.toFixed(2)}`;
 
       const model = window.TRAINED_RF_MODEL;
       if (!model) return;
 
-      // Build exact 20-feature raw vector aligned with model.features
-      const med = model.train_medians;
-      const totalScreen = Math.max(med.total_screen_time_hours, hours + 1.5);
+      // Build exact 20-feature raw vector aligned with Slide 7 Top 6 sliders + base profile
+      const base = activeBaseProfile || model.train_medians;
       const rawMap = {
-        ...med,
-        daily_short_form_hours: hours,
-        swipes_per_minute: swipes,
+        ...base,
         dopamine_burnout_index: dopamine,
+        daily_estimated_swipes: dailySwipes,
         task_switch_latency_sec: latency,
+        daily_short_form_hours: hours,
         brain_fog_score: brainFog,
-        total_sleep_hours: sleep,
-        total_screen_time_hours: totalScreen,
-        daily_estimated_swipes: swipes * (hours * 60.0),
-        short_form_ratio: hours / (totalScreen + 1e-5)
+        short_form_ratio: ratio
       };
-      if (currentBedtimeOverride !== null) rawMap.bedtime_scroll_hours = currentBedtimeOverride;
-      if (currentWmOverride !== null) rawMap.working_memory_score = currentWmOverride;
 
       // Apply exact Train StandardScaler
       const xScaled = model.features.map((f, i) => (rawMap[f] - model.scaler_mean[i]) / model.scaler_scale[i]);
