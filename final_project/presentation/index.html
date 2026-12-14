@@ -346,33 +346,23 @@
             <img src="assets/nb2_tuning_curves.png" alt="CV Metaparameter Exploration Curves" class="w-full rounded-xl border border-slate-200 object-contain shadow-xs">
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Left: Why We Tested These Metaparameters -->
-            <div class="lg:col-span-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-              <div class="font-bold text-slate-900 text-sm">Why These Metaparameters (Chosen From Data &amp; EDA):</div>
-              <p class="text-slate-600">• <strong>LogReg (C: 0.001 → 100):</strong> High feature correlation (<em>r</em> ≈ 0.90–0.95) means testing strong penalties (small C, stabilizes weights) vs. weak penalties (large C, sharper linear boundaries).</p>
-              <p class="text-slate-600">• <strong>SVM RBF (C: 0.5–10, gamma around 0.05):</strong> With 20 scaled features, default gamma = 1/20 = 0.05; searching 0.01–0.1 adjusts curve smoothness while C sets tolerance for borderline overlap.</p>
-              <p class="text-slate-600">• <strong>Random Forest (depth: 6–14 vs None, leaf: 1–5):</strong> Depth up to ~log₂(7,200) ≈ 13 captures all splits without memorizing; tiny leaves (1–5) are required since <em>Acute</em> only has 84 Train cases.</p>
-            </div>
-
-            <!-- Right: Final Tuned Results Table -->
-            <div class="lg:col-span-6 overflow-x-auto rounded-2xl border border-slate-200">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
-                  <tr>
-                    <th class="p-2.5">Tuned Model</th>
-                    <th class="p-2.5">Best CV Params</th>
-                    <th class="p-2.5">Test Macro F1</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-700">
-                  <tr><td class="p-2.5 font-medium">Dummy Baseline</td><td class="p-2.5 font-mono">Majority Class</td><td class="p-2.5 font-mono">0.1502</td></tr>
-                  <tr><td class="p-2.5 font-medium">Logistic Regression</td><td class="p-2.5 font-mono">C = 100.0</td><td class="p-2.5 font-mono">0.8690</td></tr>
-                  <tr><td class="p-2.5 font-medium">SVM RBF</td><td class="p-2.5 font-mono">C=5.0, gamma=0.01</td><td class="p-2.5 font-mono">0.8379</td></tr>
-                  <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2.5">Random Forest (100 trees)</td><td class="p-2.5 font-mono">depth=14, leaf=3</td><td class="p-2.5 font-mono text-brand-700">0.9246</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <!-- Bottom: Final Tuned Results Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 max-w-4xl mx-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
+                <tr>
+                  <th class="p-2.5">Tuned Model</th>
+                  <th class="p-2.5">Best CV Params</th>
+                  <th class="p-2.5">Test Macro F1</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr><td class="p-2.5 font-medium">Dummy Baseline</td><td class="p-2.5 font-mono">Majority Class</td><td class="p-2.5 font-mono">0.1502</td></tr>
+                <tr><td class="p-2.5 font-medium">Logistic Regression</td><td class="p-2.5 font-mono">C = 100.0</td><td class="p-2.5 font-mono">0.8690</td></tr>
+                <tr><td class="p-2.5 font-medium">SVM RBF</td><td class="p-2.5 font-mono">C=5.0, gamma=0.01</td><td class="p-2.5 font-mono">0.8379</td></tr>
+                <tr class="bg-brand-50/80 font-bold text-brand-900"><td class="p-2.5">Random Forest (100 trees)</td><td class="p-2.5 font-mono">depth=14, leaf=3</td><td class="p-2.5 font-mono text-brand-700">0.9246</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
