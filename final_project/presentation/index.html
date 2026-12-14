@@ -78,10 +78,6 @@
         </div>
       </div>
 
-      <!-- Slide Count Badge -->
-      <div class="hidden sm:flex items-center px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-600">
-        Presentation Deck (9 Slides)
-      </div>
     </div>
   </header>
 
@@ -154,16 +150,9 @@
       <!-- SLIDE 2: CSV Modification & 3-Color Feature Organization (Visual Only) -->
       <section class="slide" data-slide="2">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 1: Scrub &amp; Feature Engineering</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">19 Raw Columns → 20 Inputs (X) + 2 Targets (Y)</h2>
-            </div>
-            <div class="flex items-center gap-2 text-xs font-bold">
-              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 border border-blue-300">X Inputs (20)</span>
-              <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-800 border border-rose-300">Excluded (3)</span>
-              <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300">Targets Y (2)</span>
-            </div>
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 1: Scrub &amp; Feature Engineering</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">19 Raw Columns → 20 Inputs (X) + 2 Targets (Y)</h2>
           </div>
 
           <!-- 3-Color Feature Organization Visual (Notebook 1 Section 2.3) -->
@@ -256,14 +245,9 @@
       <!-- SLIDE 3: Target Class Imbalance & Downstream Effects -->
       <section class="slide" data-slide="3">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 1: Target Audit</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Target Class Counts &amp; Imbalance Impact</h2>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
-              Acute Class: 105 / 9,000 (1.17%)
-            </span>
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 1: Target Audit</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Target Class Counts &amp; Imbalance Impact</h2>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
@@ -315,14 +299,9 @@
       <!-- SLIDE 4: Preliminary Results, Metrics & Default Parameters -->
       <section class="slide" data-slide="4">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 2: Untuned Baselines</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Preliminary Results, Metrics &amp; Default Parameters</h2>
-            </div>
-            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
-              Train = 7,200 (Scaler fit on Train only) • Test = 1,800
-            </div>
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 2: Untuned Baselines</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Preliminary Results, Metrics &amp; Default Parameters</h2>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
@@ -361,14 +340,9 @@
       <!-- SLIDE 5: Metaparameter Exploration & Final Tuned Results -->
       <section class="slide" data-slide="5">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 2: Cross-Validation Tuning (Train Only)</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Metaparameters Explored &amp; Final Model Results</h2>
-            </div>
-            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-              CV Optimization Metric: Macro F1
-            </div>
+          <div class="border-b border-slate-100 pb-4 mb-5">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Stage 2: Cross-Validation Tuning (Train Only)</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Metaparameters Explored &amp; Final Model Results</h2>
           </div>
 
           <!-- Top: The 3 CV Tuning Plots -->
@@ -410,14 +384,9 @@
       <!-- SLIDE 6: Supervised Classification Benchmark & Voting -->
       <section class="slide" data-slide="6">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 4: Model (Multi-Class Classification)</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cognitive Decay Severity Tier Classification</h2>
-            </div>
-            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
-              Target: cognitive_decay_tier (4 Ordinal Classes)
-            </div>
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 4: Model (Multi-Class Classification)</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cognitive Decay Severity Tier Classification</h2>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -476,14 +445,9 @@
       <!-- SLIDE 7: Feature Importance & Ablation Studies -->
       <section class="slide" data-slide="7">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 5: iNterpret ("What-If" Analysis)</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Feature Importance & Ablation Experiments</h2>
-            </div>
-            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
-              Evaluates Curricular "What-If" Studies
-            </div>
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Phase 5: iNterpret ("What-If" Analysis)</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Feature Importance & Ablation Experiments</h2>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -527,14 +491,9 @@
       <!-- SLIDE 8: Live Random Forest Classifier (No Regression) -->
       <section class="slide" data-slide="8">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Live Trained Classifier Inference</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Random Forest Tier Classifier</h2>
-            </div>
-            <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Exact 100-Tree Random Forest (depth=14, leaf=3) • Class Prediction Only
-            </div>
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Live Trained Classifier Inference</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Random Forest Tier Classifier</h2>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
