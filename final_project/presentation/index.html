@@ -531,114 +531,130 @@
         </div>
       </section>
 
-      <!-- SLIDE 8: Live Interactive Risk Simulator -->
+      <!-- SLIDE 8: Live Random Forest Classifier (No Regression) -->
       <section class="slide" data-slide="8">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
           <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Live Inference Application</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Cognitive Decay & Focus Simulator</h2>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Live Trained Classifier Inference</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Random Forest Tier Classifier</h2>
             </div>
             <div class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Real-time In-Browser Model Inference
+              Exact 100-Tree Random Forest (depth=14, leaf=3) • Class Prediction Only
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <!-- Controls Col -->
-            <div class="lg:col-span-7 space-y-5 bg-slate-50 p-6 rounded-2xl border border-slate-200">
-              <h3 class="text-sm font-bold text-slate-800">Adjust Behavioral & Sleep Habits</h3>
+            <div class="lg:col-span-7 space-y-4 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 class="text-sm font-bold text-slate-800">Adjust Key Drivers &amp; Test Cases</h3>
+                <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                  <button onclick="applyPreset('Normal / Intact Focus')" class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Test: Normal</button>
+                  <button onclick="applyPreset('Mild Attentional Strain')" class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 hover:bg-amber-200 transition">Test: Mild</button>
+                  <button onclick="applyPreset('Severe Focus Fragmentation')" class="px-2.5 py-1 rounded-md bg-orange-100 text-orange-800 hover:bg-orange-200 transition">Test: Severe</button>
+                  <button onclick="applyPreset('Acute Brain Rot / Executive Burnout')" class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 hover:bg-rose-200 transition">Test: Acute</button>
+                </div>
+              </div>
 
               <!-- Slider 1 -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Daily Short-Form Consumption</span>
-                  <span id="valDailyHours" class="text-brand-600 font-bold">3.5 hrs/day</span>
+                  <span>Daily Short-Form Hours</span>
+                  <span id="valDailyHours" class="text-brand-600 font-bold">2.8 hrs/day</span>
                 </div>
-                <input id="inDailyHours" type="range" min="0.3" max="10.0" step="0.1" value="3.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>20 min</span><span>5 hrs</span><span>10 hrs</span></div>
+                <input id="inDailyHours" type="range" min="0.3" max="10.0" step="0.1" value="2.8" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
               <!-- Slider 2 -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Swipe Velocity (Videos browsed per minute)</span>
-                  <span id="valSwipes" class="text-brand-600 font-bold">6.0 swipes/min</span>
+                  <span>Swipe Velocity (Swipes / min)</span>
+                  <span id="valSwipes" class="text-brand-600 font-bold">5.3 /min</span>
                 </div>
-                <input id="inSwipes" type="range" min="1.5" max="18.0" step="0.5" value="6.0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>Deep dwell (2/min)</span><span>Normal (6/min)</span><span>Skim-addict (18/min)</span></div>
+                <input id="inSwipes" type="range" min="2.1" max="20.0" step="0.2" value="5.3" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
               <!-- Slider 3 -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Bedtime Scrolling (Within 60 min of sleep)</span>
-                  <span id="valBedtime" class="text-brand-600 font-bold">60 min</span>
+                  <span>Dopamine Burnout Index (Top RF Driver: 28.7%)</span>
+                  <span id="valDopamine" class="text-brand-600 font-bold">30.5</span>
                 </div>
-                <input id="inBedtime" type="range" min="0" max="150" step="5" value="60" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>0 min</span><span>60 min</span><span>150 min</span></div>
+                <input id="inDopamine" type="range" min="5.0" max="98.5" step="0.5" value="30.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
               <!-- Slider 4 -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Nightly Sleep Duration</span>
-                  <span id="valSleep" class="text-brand-600 font-bold">7.0 hrs</span>
+                  <span>Task-Switch Latency (Top RF Driver #3: 12.5%)</span>
+                  <span id="valLatency" class="text-brand-600 font-bold">8.5 sec</span>
                 </div>
-                <input id="inSleep" type="range" min="4.0" max="9.5" step="0.5" value="7.0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>4 hrs (Severe debt)</span><span>7.5 hrs (Target)</span><span>9.5 hrs</span></div>
+                <input id="inLatency" type="range" min="2.0" max="32.0" step="0.2" value="8.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
 
               <!-- Slider 5 -->
               <div>
                 <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                  <span>Multitasking / Second-Screening Score</span>
-                  <span id="valMultitask" class="text-brand-600 font-bold">3.5 / 10</span>
+                  <span>Brain Fog Score</span>
+                  <span id="valBrainFog" class="text-brand-600 font-bold">3.3 / 10</span>
                 </div>
-                <input id="inMultitask" type="range" min="1.0" max="10.0" step="0.5" value="3.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
-                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>1 (Single task)</span><span>5 (Frequent)</span><span>10 (Constant)</span></div>
+                <input id="inBrainFog" type="range" min="1.0" max="10.0" step="0.1" value="3.3" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
               </div>
+
+              <!-- Slider 6 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Nightly Sleep Duration</span>
+                  <span id="valSleep" class="text-brand-600 font-bold">7.2 hrs</span>
+                </div>
+                <input id="inSleep" type="range" min="3.5" max="9.5" step="0.1" value="7.2" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="runLiveInference()">
+              </div>
+
+              <p class="text-[11px] text-slate-500 pt-1">
+                * Updates <code class="font-mono">daily_estimated_swipes</code> &amp; <code class="font-mono">short_form_ratio</code> dynamically; remaining features are fixed at training medians and scaled via the exact Train <code class="font-mono">StandardScaler</code>.
+              </p>
             </div>
 
-            <!-- Real-Time Output Card -->
+            <!-- Real-Time Random Forest Classification Output -->
             <div class="lg:col-span-5 space-y-4">
               <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-2xl shadow-lg border border-slate-800">
-                <span class="text-[10px] uppercase font-bold tracking-wider text-indigo-400">Live Model Prediction</span>
-                
-                <div class="mt-3">
-                  <div class="text-xs text-slate-300">Predicted Sustained Attention Span</div>
-                  <div class="flex items-baseline space-x-2 mt-1">
-                    <span id="outAttentionSpan" class="text-4xl font-extrabold text-white">82.4</span>
-                    <span class="text-slate-400 text-sm font-semibold">seconds</span>
-                  </div>
-                </div>
+                <span class="text-[10px] uppercase font-bold tracking-wider text-indigo-400">Trained Random Forest Prediction</span>
 
-                <div class="mt-4">
-                  <div class="flex justify-between text-xs text-slate-300 mb-1">
-                    <span>Baseline Retention</span>
-                    <span id="outRetentionPct" class="font-bold text-emerald-400">54.9%</span>
-                  </div>
-                  <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
-                    <div id="retentionBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 55%;"></div>
-                  </div>
-                </div>
-
-                <div class="mt-6 pt-4 border-t border-slate-800">
-                  <div class="text-xs text-slate-300 mb-2">Classified Cognitive Severity Tier</div>
-                  <div id="outTierBadge" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <div class="mt-3 pb-4 border-b border-slate-800">
+                  <div class="text-xs text-slate-300 mb-2">Predicted Cognitive Decay Severity Tier</div>
+                  <div id="outTierBadge" class="inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                     Mild Attentional Strain
                   </div>
                 </div>
+
+                <div class="mt-4 space-y-2.5">
+                  <div class="text-xs font-semibold text-slate-300 mb-1">Ensemble Class Probabilities (100 Trees)</div>
+
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-300 mb-0.5"><span>Normal / Intact Focus</span><span id="probNormTxt" class="font-mono font-bold text-emerald-400">0.0%</span></div>
+                    <div class="w-full bg-slate-800 rounded-full h-2"><div id="probNormBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-200" style="width: 0%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-300 mb-0.5"><span>Mild Attentional Strain</span><span id="probMildTxt" class="font-mono font-bold text-amber-400">0.0%</span></div>
+                    <div class="w-full bg-slate-800 rounded-full h-2"><div id="probMildBar" class="bg-amber-500 h-2 rounded-full transition-all duration-200" style="width: 0%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-300 mb-0.5"><span>Severe Focus Fragmentation</span><span id="probSevTxt" class="font-mono font-bold text-orange-400">0.0%</span></div>
+                    <div class="w-full bg-slate-800 rounded-full h-2"><div id="probSevBar" class="bg-orange-500 h-2 rounded-full transition-all duration-200" style="width: 0%;"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-300 mb-0.5"><span>Acute Brain Rot / Executive Burnout</span><span id="probAcuTxt" class="font-mono font-bold text-rose-400">0.0%</span></div>
+                    <div class="w-full bg-slate-800 rounded-full h-2"><div id="probAcuBar" class="bg-rose-500 h-2 rounded-full transition-all duration-200" style="width: 0%;"></div></div>
+                  </div>
+                </div>
               </div>
 
-              <!-- Recommendation card -->
+              <!-- Interpretation card -->
               <div id="recommendationBox" class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs text-xs space-y-1">
-                <div class="font-bold text-slate-800 flex items-center">
-                  <svg class="w-4 h-4 text-brand-600 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>Model Actionable Feedback</span>
-                </div>
+                <div class="font-bold text-slate-800">Classification Interpretation</div>
                 <p id="recommendationText" class="text-slate-600 leading-relaxed">
-                  Your bedtime scrolling and swipe velocity are within moderate strain limits. Reducing bedtime scrolling by 30 minutes can restore approximately 12.5 seconds of sustained attention.
+                  Adjust the behavioral and neuro-fatigue sliders (or load a Test Set preset) to inspect how the trained Random Forest assigns class probabilities across the 4 ordinal tiers.
                 </p>
               </div>
             </div>
@@ -646,65 +662,8 @@
         </div>
       </section>
 
-      <!-- SLIDE 9: Interactive Cohort Data Explorer -->
+      <!-- SLIDE 9: Critical Appraisal, Synthesis & Conclusions -->
       <section class="slide" data-slide="9">
-        <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
-          <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Cohort Audit</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Cohort Data Explorer</h2>
-            </div>
-            
-            <!-- Filters -->
-            <div class="flex flex-wrap items-center gap-3">
-              <input id="tableSearch" type="text" placeholder="Search ID or Age..." oninput="filterTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <select id="platformFilter" onchange="filterTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="ALL">All Platforms</option>
-                <option value="TikTok">TikTok</option>
-                <option value="Instagram Reels">Instagram Reels</option>
-                <option value="YouTube Shorts">YouTube Shorts</option>
-                <option value="Snapchat Spotlight">Snapchat Spotlight</option>
-              </select>
-              <select id="tierFilter" onchange="filterTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="ALL">All Tiers</option>
-                <option value="Normal / Intact Focus">Normal</option>
-                <option value="Mild Attentional Strain">Mild Strain</option>
-                <option value="Severe Focus Fragmentation">Severe Fragmentation</option>
-                <option value="Acute Brain Rot / Executive Burnout">Acute Burnout</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Table Container -->
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
-            <table class="w-full text-xs text-left" id="cohortTable">
-              <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px]">
-                <tr>
-                  <th class="p-3">Participant</th>
-                  <th class="p-3">Age/Gen</th>
-                  <th class="p-3">Platform</th>
-                  <th class="p-3">Daily Hours</th>
-                  <th class="p-3">Swipes/Min</th>
-                  <th class="p-3">Bedtime</th>
-                  <th class="p-3">Sleep</th>
-                  <th class="p-3">Attention</th>
-                  <th class="p-3">Cognitive Tier</th>
-                </tr>
-              </thead>
-              <tbody id="cohortTableBody" class="divide-y divide-slate-100 text-slate-600 font-mono">
-                <!-- Injected via JavaScript -->
-              </tbody>
-            </table>
-          </div>
-          <div class="mt-3 text-xs text-slate-400 flex justify-between items-center">
-            <span>Displaying representative cohort sample records with verified ground truth outcomes</span>
-            <span id="tableRecordCount">15 records matching</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLIDE 10: Critical Appraisal, Synthesis & Conclusions -->
-      <section class="slide" data-slide="10">
         <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/50">
           <div class="border-b border-slate-100 pb-4 mb-6">
             <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Synthesis & Defense</span>
@@ -783,7 +742,7 @@
       </button>
 
       <div class="flex items-center space-x-1.5">
-        <span id="slideIndicator" class="text-xs font-bold text-slate-500">Slide 1 of 10</span>
+        <span id="slideIndicator" class="text-xs font-bold text-slate-500">Slide 1 of 9</span>
         <div class="flex space-x-1 ml-3" id="dotsContainer">
           <!-- Dots injected by JS -->
         </div>
@@ -805,42 +764,24 @@
     </div>
   </footer>
 
-  <!-- EMBEDDED SAMPLE COHORT DATA -->
+  <!-- TRAINED RANDOM FOREST MODEL EXPORT -->
+  <script src="assets/rf_model.js"></script>
   <script>
-    const sampleCohort = [
-      {"participant_id": "ROT-07941", "age": 24, "gender": "Female", "primary_platform": "TikTok", "daily_short_form_hours": 0.9, "swipes_per_minute": 6.5, "bedtime_scroll_min": 39, "total_sleep_hours": 7.1, "sustained_attention_span_sec": 105.8, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-01163", "age": 23, "gender": "Male", "primary_platform": "Instagram Reels", "daily_short_form_hours": 3.5, "swipes_per_minute": 7.5, "bedtime_scroll_min": 79, "total_sleep_hours": 6.2, "sustained_attention_span_sec": 71.7, "cognitive_decay_tier": "Mild Attentional Strain"},
-      {"participant_id": "ROT-00583", "age": 27, "gender": "Male", "primary_platform": "TikTok", "daily_short_form_hours": 1.0, "swipes_per_minute": 5.7, "bedtime_scroll_min": 24, "total_sleep_hours": 8.5, "sustained_attention_span_sec": 118.3, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-04082", "age": 21, "gender": "Male", "primary_platform": "Instagram Reels", "daily_short_form_hours": 1.2, "swipes_per_minute": 3.6, "bedtime_scroll_min": 57, "total_sleep_hours": 7.7, "sustained_attention_span_sec": 116.1, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-08413", "age": 23, "gender": "Male", "primary_platform": "Snapchat Spotlight", "daily_short_form_hours": 1.8, "swipes_per_minute": 8.6, "bedtime_scroll_min": 38, "total_sleep_hours": 8.3, "sustained_attention_span_sec": 95.9, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-08731", "age": 20, "gender": "Male", "primary_platform": "Instagram Reels", "daily_short_form_hours": 2.2, "swipes_per_minute": 8.3, "bedtime_scroll_min": 34, "total_sleep_hours": 8.2, "sustained_attention_span_sec": 81.3, "cognitive_decay_tier": "Mild Attentional Strain"},
-      {"participant_id": "ROT-05937", "age": 33, "gender": "Female", "primary_platform": "Instagram Reels", "daily_short_form_hours": 3.3, "swipes_per_minute": 5.3, "bedtime_scroll_min": 62, "total_sleep_hours": 6.2, "sustained_attention_span_sec": 104.4, "cognitive_decay_tier": "Mild Attentional Strain"},
-      {"participant_id": "ROT-08284", "age": 23, "gender": "Female", "primary_platform": "Instagram Reels", "daily_short_form_hours": 0.8, "swipes_per_minute": 3.4, "bedtime_scroll_min": 9, "total_sleep_hours": 7.3, "sustained_attention_span_sec": 125.7, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-03707", "age": 35, "gender": "Male", "primary_platform": "YouTube Shorts", "daily_short_form_hours": 5.6, "swipes_per_minute": 4.2, "bedtime_scroll_min": 120, "total_sleep_hours": 5.3, "sustained_attention_span_sec": 67.9, "cognitive_decay_tier": "Mild Attentional Strain"},
-      {"participant_id": "ROT-04072", "age": 32, "gender": "Female", "primary_platform": "YouTube Shorts", "daily_short_form_hours": 2.1, "swipes_per_minute": 2.8, "bedtime_scroll_min": 47, "total_sleep_hours": 6.8, "sustained_attention_span_sec": 121.2, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-03754", "age": 33, "gender": "Male", "primary_platform": "TikTok", "daily_short_form_hours": 3.8, "swipes_per_minute": 4.2, "bedtime_scroll_min": 74, "total_sleep_hours": 7.2, "sustained_attention_span_sec": 102.4, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-05488", "age": 32, "gender": "Female", "primary_platform": "TikTok", "daily_short_form_hours": 4.0, "swipes_per_minute": 6.0, "bedtime_scroll_min": 94, "total_sleep_hours": 6.3, "sustained_attention_span_sec": 75.3, "cognitive_decay_tier": "Mild Attentional Strain"},
-      {"participant_id": "ROT-03654", "age": 20, "gender": "Male", "primary_platform": "TikTok", "daily_short_form_hours": 4.0, "swipes_per_minute": 4.4, "bedtime_scroll_min": 62, "total_sleep_hours": 7.6, "sustained_attention_span_sec": 92.2, "cognitive_decay_tier": "Mild Attentional Strain"},
-      {"participant_id": "ROT-06822", "age": 27, "gender": "Female", "primary_platform": "TikTok", "daily_short_form_hours": 0.9, "swipes_per_minute": 4.3, "bedtime_scroll_min": 16, "total_sleep_hours": 7.2, "sustained_attention_span_sec": 116.7, "cognitive_decay_tier": "Normal / Intact Focus"},
-      {"participant_id": "ROT-07638", "age": 30, "gender": "Male", "primary_platform": "YouTube Shorts", "daily_short_form_hours": 3.0, "swipes_per_minute": 3.1, "bedtime_scroll_min": 68, "total_sleep_hours": 6.9, "sustained_attention_span_sec": 105.3, "cognitive_decay_tier": "Normal / Intact Focus"}
-    ];
-
     // Speaker notes map (Student presentation voice)
     const speakerNotes = {
       1: "Hi everyone. Guillem and Abril present our Machine Learning project classifying cognitive_decay_tier (4 ordinal tiers) using Logistic Regression, SVM (RBF), Random Forest, and Voting Classifier (Hard & Soft). Importantly, these 9,000 Kaggle records come from a calibrated synthetic psychophysical simulation (SART) rather than clinical human subjects.",
       2: "This 3-color visual summarizes how we transform the 19 raw CSV columns into 20 input features in X (blue: 12 numeric, 3 engineered, 5 one-hot), 3 excluded columns (red: participant_id, sustained_attention_span_sec leakage, bedtime_scroll_min), and 2 target columns (green).",
       3: "Here is the distribution of cognitive_decay_tier: Normal (3,863) and Mild (3,677) dominate (83.8%), while Severe is 1,355 and Acute is only 105 (1.17%, 21 in Test). Because Dummy gets 42.94% Accuracy with 0.1502 Macro F1, we discard Accuracy from here on and use Macro F1 solely across every model.",
-      4: "Before tuning, we evaluated default parameters strictly with Macro F1 against our 0.1502 Dummy floor: LogReg (0.8630, 15/21 Acute), SVM RBF (0.8285, 12/21 Acute), and unconstrained Random Forest (0.9268, though memorizing 100% of Train), proving why CV tuning is essential.",
-      5: "We tuned metaparameters via GridSearchCV optimizing Macro F1 on Train only: LogReg C (L2 strength), SVM RBF (C x gamma boundary smoothness), and Random Forest (max_depth x min_samples_leaf pruning). Tuned LogReg reaches 0.8690 F1 (17/21 Acute), SVM RBF 0.8379 (13/21), and Random Forest (depth=14, leaf=3) leads at 0.9246 Macro F1 (18/21 Acute, 100% precision).",
+      4: "Before tuning, we evaluated default parameters strictly with Macro F1 against our 0.1502 Dummy floor: LogReg (0.8630), SVM RBF (0.8285), and unconstrained Random Forest (0.9268, though memorizing 100% of Train), proving why CV tuning is essential.",
+      5: "We tuned metaparameters via GridSearchCV optimizing Macro F1 on Train only: LogReg C (L2 strength), SVM RBF (C x gamma boundary smoothness), and Random Forest (max_depth x min_samples_leaf pruning). Tuned LogReg reaches 0.8690 F1, SVM RBF 0.8379, and Random Forest (depth=14, leaf=3) leads at 0.9246 Macro F1.",
       6: "Comparing all models via Macro F1 including Voting ensembles: Hard Voting (0.8851) and Soft Voting (0.8829) tie closely (16/21 Acute), while Random Forest peaks at 0.9246 Macro F1 (18/21 Acute at 100% precision) with zero severity-jump errors.",
       7: "Our 3-subset ablation study confirms that combining neuro-fatigue metrics with causal habits lifts RF Macro F1 from 0.7938 to 0.9246, while Soft Voting outperforms RF on the low-collinearity 4-fatigue subset (0.9091 vs 0.8847).",
-      8: "Live heuristic risk simulator illustrating approximate risk sensitivity across behavioral sliders.",
-      9: "Interactive cohort explorer for filtering and inspecting individual sample records.",
-      10: "Conclusion: we validated our classification workflow across all 4 pipeline stages on this synthetic SART cohort."
+      8: "This live classifier runs our actual trained 100-tree Random Forest directly in the browser, outputting only the predicted severity tier and exact ensemble class probabilities.",
+      9: "Conclusion: we validated our classification workflow across all 4 pipeline stages on this synthetic SART cohort."
     };
 
     let currentSlide = 1;
-    const totalSlides = 10;
+    const totalSlides = 9;
 
     function initPresentation() {
       // Create dots
@@ -852,7 +793,6 @@
         dot.onclick = () => goToSlide(i);
         dotsBox.appendChild(dot);
       }
-      renderCohortTable(sampleCohort);
       updateSlideDisplay();
       initCharts();
       runLiveInference();
@@ -1048,110 +988,126 @@
     }
 
     // ==========================================
-    // LIVE INFERENCE SIMULATOR
+    // REAL TRAINED RANDOM FOREST INFERENCE
     // ==========================================
-    function runLiveInference() {
+    let currentBedtimeOverride = null;
+    let currentWmOverride = null;
+
+    function applyPreset(tierName) {
+      const m = window.TRAINED_RF_MODEL;
+      if (!m || !m.presets || !m.presets[tierName]) return;
+      const p = m.presets[tierName];
+      document.getElementById('inDailyHours').value = p.daily_short_form_hours;
+      document.getElementById('inSwipes').value = p.swipes_per_minute;
+      document.getElementById('inDopamine').value = p.dopamine_burnout_index;
+      document.getElementById('inLatency').value = p.task_switch_latency_sec;
+      document.getElementById('inBrainFog').value = p.brain_fog_score;
+      document.getElementById('inSleep').value = p.total_sleep_hours;
+      currentBedtimeOverride = p.bedtime_scroll_hours;
+      currentWmOverride = p.working_memory_score;
+      runLiveInference(true);
+    }
+
+    function runLiveInference(fromPreset = false) {
+      if (!fromPreset) {
+        currentBedtimeOverride = null;
+        currentWmOverride = null;
+      }
       const hours = parseFloat(document.getElementById('inDailyHours').value);
       const swipes = parseFloat(document.getElementById('inSwipes').value);
-      const bedtime = parseFloat(document.getElementById('inBedtime').value);
+      const dopamine = parseFloat(document.getElementById('inDopamine').value);
+      const latency = parseFloat(document.getElementById('inLatency').value);
+      const brainFog = parseFloat(document.getElementById('inBrainFog').value);
       const sleep = parseFloat(document.getElementById('inSleep').value);
-      const multitask = parseFloat(document.getElementById('inMultitask').value);
 
       document.getElementById('valDailyHours').innerText = `${hours.toFixed(1)} hrs/day`;
-      document.getElementById('valSwipes').innerText = `${swipes.toFixed(1)} swipes/min`;
-      document.getElementById('valBedtime').innerText = `${bedtime.toFixed(0)} min`;
+      document.getElementById('valSwipes').innerText = `${swipes.toFixed(1)} /min`;
+      document.getElementById('valDopamine').innerText = `${dopamine.toFixed(1)}`;
+      document.getElementById('valLatency').innerText = `${latency.toFixed(1)} sec`;
+      document.getElementById('valBrainFog').innerText = `${brainFog.toFixed(1)} / 10`;
       document.getElementById('valSleep').innerText = `${sleep.toFixed(1)} hrs`;
-      document.getElementById('valMultitask').innerText = `${multitask.toFixed(1)} / 10`;
 
-      // Heuristic approximation calibrated on severity classification boundaries
-      const swipeDensity = swipes * hours; // Range ~1 to ~150
-      const sleepDeficit = Math.max(0, 8.0 - sleep);
-      const bedtimeImpact = (bedtime / 60.0) * 8.5;
+      const model = window.TRAINED_RF_MODEL;
+      if (!model) return;
 
-      // Base normative attention span is 145 seconds
-      let predSpan = 148.0 - (swipeDensity * 0.95) - (bedtimeImpact * 2.2) - (sleepDeficit * 5.8) - (multitask * 2.4);
-      predSpan = Math.max(8.0, Math.min(153.5, predSpan));
-      const retentionPct = Math.max(5.3, Math.min(100.0, (predSpan / 150.0) * 100.0));
+      // Build exact 20-feature raw vector aligned with model.features
+      const med = model.train_medians;
+      const totalScreen = Math.max(med.total_screen_time_hours, hours + 1.5);
+      const rawMap = {
+        ...med,
+        daily_short_form_hours: hours,
+        swipes_per_minute: swipes,
+        dopamine_burnout_index: dopamine,
+        task_switch_latency_sec: latency,
+        brain_fog_score: brainFog,
+        total_sleep_hours: sleep,
+        total_screen_time_hours: totalScreen,
+        daily_estimated_swipes: swipes * (hours * 60.0),
+        short_form_ratio: hours / (totalScreen + 1e-5)
+      };
+      if (currentBedtimeOverride !== null) rawMap.bedtime_scroll_hours = currentBedtimeOverride;
+      if (currentWmOverride !== null) rawMap.working_memory_score = currentWmOverride;
 
-      document.getElementById('outAttentionSpan').innerText = predSpan.toFixed(1);
-      document.getElementById('outRetentionPct').innerText = `${retentionPct.toFixed(1)}%`;
-      document.getElementById('retentionBar').style.width = `${retentionPct.toFixed(0)}%`;
+      // Apply exact Train StandardScaler
+      const xScaled = model.features.map((f, i) => (rawMap[f] - model.scaler_mean[i]) / model.scaler_scale[i]);
 
-      // Triage tier classification
-      let tier = '';
-      let badgeClass = '';
-      let recText = '';
+      // Traverse all 100 trained Random Forest trees
+      const acc = [0, 0, 0, 0];
+      for (const nodes of model.trees) {
+        let idx = 0;
+        while (true) {
+          const node = nodes[idx];
+          if (node.length === 4) {
+            idx = xScaled[node[0]] <= node[1] ? node[2] : node[3];
+          } else {
+            const p0 = node[0], p1 = node[1], p2 = node[2];
+            const p3 = Math.max(0.0, 1.0 - p0 - p1 - p2);
+            acc[0] += p0; acc[1] += p1; acc[2] += p2; acc[3] += p3;
+            break;
+          }
+        }
+      }
+      const nTrees = model.trees.length;
+      const probs = acc.map(v => v / nTrees);
+      const clsNames = model.classes; // ['Acute...', 'Mild...', 'Normal...', 'Severe...']
 
-      if (predSpan >= 95.0) {
-        tier = 'Normal / Intact Focus';
-        badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-        document.getElementById('retentionBar').className = 'bg-emerald-500 h-2.5 rounded-full transition-all duration-300';
-        recText = 'Your cognitive stamina is well preserved. Low swipe velocity and healthy sleep architecture protect your continuous working memory.';
-      } else if (predSpan >= 65.0) {
-        tier = 'Mild Attentional Strain';
+      let bestIdx = 0;
+      for (let i = 1; i < probs.length; i++) {
+        if (probs[i] > probs[bestIdx]) bestIdx = i;
+      }
+      const predTier = clsNames[bestIdx];
+
+      const pAcute = probs[0] * 100;
+      const pMild = probs[1] * 100;
+      const pNormal = probs[2] * 100;
+      const pSevere = probs[3] * 100;
+
+      document.getElementById('probNormTxt').innerText = `${pNormal.toFixed(1)}%`;
+      document.getElementById('probNormBar').style.width = `${pNormal.toFixed(1)}%`;
+      document.getElementById('probMildTxt').innerText = `${pMild.toFixed(1)}%`;
+      document.getElementById('probMildBar').style.width = `${pMild.toFixed(1)}%`;
+      document.getElementById('probSevTxt').innerText = `${pSevere.toFixed(1)}%`;
+      document.getElementById('probSevBar').style.width = `${pSevere.toFixed(1)}%`;
+      document.getElementById('probAcuTxt').innerText = `${pAcute.toFixed(1)}%`;
+      document.getElementById('probAcuBar').style.width = `${pAcute.toFixed(1)}%`;
+
+      let badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+      let note = 'Trained Random Forest places this profile in Normal / Intact Focus.';
+      if (predTier.includes('Mild')) {
         badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
-        document.getElementById('retentionBar').className = 'bg-amber-500 h-2.5 rounded-full transition-all duration-300';
-        recText = 'Mild focus compression detected. Pacing density is triggering microsaccadic attentional drift. Reducing bedtime scrolling by 30 minutes can restore ~10 seconds of span.';
-      } else if (predSpan >= 30.0) {
-        tier = 'Severe Focus Fragmentation';
+        note = 'Trained Random Forest detects moderate habit/fatigue elevation consistent with Mild Attentional Strain.';
+      } else if (predTier.includes('Severe')) {
         badgeClass = 'bg-orange-500/20 text-orange-300 border-orange-500/30';
-        document.getElementById('retentionBar').className = 'bg-orange-500 h-2.5 rounded-full transition-all duration-300';
-        recText = 'High risk of executive fatigue. Rapid skimming (>8 swipes/min) coupled with sleep disruption is degrading your prefrontal cognitive recovery. Immediate pacing limits recommended.';
-      } else {
-        tier = 'Acute Brain Rot / Executive Burnout';
+        note = 'High dopamine burnout, task-switch latency, and swiping volume push the ensemble into Severe Focus Fragmentation.';
+      } else if (predTier.includes('Acute')) {
         badgeClass = 'bg-rose-500/20 text-rose-300 border-rose-500/30';
-        document.getElementById('retentionBar').className = 'bg-rose-500 h-2.5 rounded-full transition-all duration-300';
-        recText = 'Critical cognitive exhaustion state. Continuous focus is sub-15s, reflecting neuro-attentive habituation to hyper-compressed variable reward feeds. Digital detox required.';
+        note = 'Extreme cumulative burnout and usage intensity trigger the Acute Brain Rot / Executive Burnout triage boundary.';
       }
 
       const badge = document.getElementById('outTierBadge');
-      badge.className = `inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold border ${badgeClass}`;
-      badge.innerText = tier;
-      document.getElementById('recommendationText').innerText = recText;
-    }
-
-    // ==========================================
-    // COHORT TABLE FILTER & RENDER
-    // ==========================================
-    function renderCohortTable(data) {
-      const tbody = document.getElementById('cohortTableBody');
-      tbody.innerHTML = '';
-      data.forEach(row => {
-        let tierColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
-        if (row.cognitive_decay_tier.includes('Mild')) tierColor = 'text-amber-700 bg-amber-50 border-amber-200';
-        if (row.cognitive_decay_tier.includes('Severe')) tierColor = 'text-orange-700 bg-orange-50 border-orange-200';
-        if (row.cognitive_decay_tier.includes('Acute')) tierColor = 'text-rose-700 bg-rose-50 border-rose-200';
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 transition';
-        tr.innerHTML = `
-          <td class="p-3 font-bold text-slate-800">${row.participant_id}</td>
-          <td class="p-3">${row.age}y / ${row.gender[0]}</td>
-          <td class="p-3 font-sans">${row.primary_platform}</td>
-          <td class="p-3">${row.daily_short_form_hours}h</td>
-          <td class="p-3">${row.swipes_per_minute}/m</td>
-          <td class="p-3">${row.bedtime_scroll_min}m</td>
-          <td class="p-3">${row.total_sleep_hours}h</td>
-          <td class="p-3 font-bold text-brand-600">${row.sustained_attention_span_sec}s</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${tierColor}">${row.cognitive_decay_tier}</span></td>
-        `;
-        tbody.appendChild(tr);
-      });
-      document.getElementById('tableRecordCount').innerText = `${data.length} records matching`;
-    }
-
-    function filterTable() {
-      const query = document.getElementById('tableSearch').value.toLowerCase();
-      const plat = document.getElementById('platformFilter').value;
-      const tier = document.getElementById('tierFilter').value;
-
-      const filtered = sampleCohort.filter(r => {
-        const matchesQuery = r.participant_id.toLowerCase().includes(query) || r.age.toString().includes(query);
-        const matchesPlat = (plat === 'ALL' || r.primary_platform === plat);
-        const matchesTier = (tier === 'ALL' || r.cognitive_decay_tier === tier);
-        return matchesQuery && matchesPlat && matchesTier;
-      });
-      renderCohortTable(filtered);
+      badge.className = `inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-extrabold border ${badgeClass}`;
+      badge.innerText = predTier;
+      document.getElementById('recommendationText').innerText = note;
     }
 
     // Initialize on window load
