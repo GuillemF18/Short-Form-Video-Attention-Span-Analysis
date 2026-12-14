@@ -22,40 +22,34 @@
   },
   "classification_benchmarks": {
     "Dummy Baseline (Most Freq)": {
-      "Accuracy": 0.4294,
       "Macro F1": 0.1502,
       "Acute Recall": 0.0
     },
     "Logistic Regression (C=100.0)": {
-      "Accuracy": 0.8972,
       "Macro F1": 0.869,
       "Acute Precision": 0.8095,
       "Acute Recall": 0.8095,
       "Acute F1": 0.8095
     },
     "SVM RBF (C=5.0, gamma=0.01)": {
-      "Accuracy": 0.8961,
       "Macro F1": 0.8379,
       "Acute Precision": 0.7647,
       "Acute Recall": 0.619,
       "Acute F1": 0.6842
     },
     "Random Forest (depth=14, leaf=3)": {
-      "Accuracy": 0.9306,
       "Macro F1": 0.9246,
       "Acute Precision": 1.0,
       "Acute Recall": 0.8571,
       "Acute F1": 0.9231
     },
     "Voting Classifier (Hard)": {
-      "Accuracy": 0.9067,
       "Macro F1": 0.8851,
       "Acute Precision": 0.9412,
       "Acute Recall": 0.7619,
       "Acute F1": 0.8421
     },
     "Voting Classifier (Soft)": {
-      "Accuracy": 0.9133,
       "Macro F1": 0.8829,
       "Acute Precision": 0.8889,
       "Acute Recall": 0.7619,
@@ -223,33 +217,23 @@
   },
   "ablation_study": {
     "Full Model (20 features)": {
-      "RF Accuracy": 0.9306,
       "RF Macro F1": 0.9246,
-      "Soft Voting Accuracy": 0.9133,
       "Soft Voting Macro F1": 0.8829
     },
     "Causal Habits Only (16)": {
-      "RF Accuracy": 0.8722,
       "RF Macro F1": 0.7938,
-      "Soft Voting Accuracy": 0.8678,
       "Soft Voting Macro F1": 0.8279
     },
     "Fatigue Metrics Only (4)": {
-      "RF Accuracy": 0.8983,
       "RF Macro F1": 0.8847,
-      "Soft Voting Accuracy": 0.9039,
       "Soft Voting Macro F1": 0.9091
     },
     "Without Bedtime Scroll": {
-      "RF Accuracy": 0.9283,
       "RF Macro F1": 0.9151,
-      "Soft Voting Accuracy": 0.9133,
       "Soft Voting Macro F1": 0.8903
     },
     "Without Swipe Velocity": {
-      "RF Accuracy": 0.9211,
       "RF Macro F1": 0.9093,
-      "Soft Voting Accuracy": 0.9139,
       "Soft Voting Macro F1": 0.8971
     }
   },

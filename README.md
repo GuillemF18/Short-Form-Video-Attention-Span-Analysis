@@ -49,16 +49,18 @@ ML_PROJECT/
 
 ---
 
-## 🏆 Key Verified Findings (`Test Set`, $N = 1,800$)
+## 🏆 Key Verified Findings (`Test Set`, $N = 1,800$, Evaluated via `Macro F1`)
 
-| Model | Test Accuracy | Macro F1 | Acute Recall (`21` cases) | Jump Errors $\ge 2$ |
+> *Metric Policy:* Because the `Acute` class represents only `1.17%` of users (Accuracy Paradox: `Dummy` achieves `42.94%` Accuracy with `0/21` `Acute` detections and `0.1502` Macro F1), we reject Accuracy and evaluate strictly with **Macro F1** plus `Acute` recall/precision.
+
+| Model | Macro F1 | Acute Precision | Acute Recall (`21` cases) | Jump Errors $\ge 2$ |
 |---|---|---|---|---|
-| **Dummy Baseline (`most_frequent`)** | 42.94% | 0.1502 | 0.0% (`0/21`) | — |
-| **Logistic Regression (`C=100.0`)** | 89.72% | 0.8690 | 81.0% (`17/21`) | **0** |
-| **SVM RBF (`C=5.0, gamma=0.01`)** | 89.61% | 0.8379 | 61.9% (`13/21`) | **0** |
-| **Random Forest (`depth=14, leaf=3`)** | **93.06%** | **0.9246** | **85.7% (`18/21`, 100% prec.)** | **0** |
-| **Voting Classifier (`Hard`)** | 90.67% | 0.8851 | 76.2% (`16/21`) | **0** |
-| **Voting Classifier (`Soft`)** | 91.33% | 0.8829 | 76.2% (`16/21`) | **0** |
+| **Dummy Baseline (`most_frequent`)** | 0.1502 | 0.00 | 0.0% (`0/21`) | — |
+| **Logistic Regression (`C=100.0`)** | 0.8690 | 0.81 | 81.0% (`17/21`) | **0** |
+| **SVM RBF (`C=5.0, gamma=0.01`)** | 0.8379 | 0.76 | 61.9% (`13/21`) | **0** |
+| **Random Forest (`depth=14, leaf=3`)** | **0.9246** | **1.00** | **85.7% (`18/21`)** | **0** |
+| **Voting Classifier (`Hard`)** | 0.8851 | 0.94 | 76.2% (`16/21`) | **0** |
+| **Voting Classifier (`Soft`)** | 0.8829 | 0.89 | 76.2% (`16/21`) | **0** |
 
 * **Ablation & Interpretability:** Adding the 4 neuro-fatigue indicators boosts Random Forest Macro F1 from `0.7938` (`Causal Habits Only 16`) to **`0.9246`**. Removing `Swipe Velocity` degrades RF F1 (`0.9093`) more than removing `Bedtime Scroll` (`0.9151`), and on the clean 4-feature fatigue subset `Soft Voting` (`0.9091`) beats `Random Forest` (`0.8847`).
 

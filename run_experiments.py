@@ -126,12 +126,14 @@ def main():
     print("\n--- Tuning Base Classifiers (CV scoring='f1_macro' on Train) ---")
     clf_results = {}
 
-    # 0. Dummy Sanity Floor
+    # 0. Dummy Sanity Floor (one-time Accuracy Paradox demonstration)
     dummy_clf = DummyClassifier(strategy='most_frequent').fit(X_train, y_train)
     dummy_pred = dummy_clf.predict(X_test)
+    dummy_acc = round(float(accuracy_score(y_test, dummy_pred)), 4)
+    dummy_f1 = round(float(f1_score(y_test, dummy_pred, average='macro')), 4)
+    print(f"  [Accuracy Paradox Check] Dummy (most_frequent): {dummy_acc*100:.2f}% Accuracy vs {dummy_f1:.4f} Macro F1 -> Discarding Accuracy.")
     clf_results['Dummy Baseline (Most Freq)'] = {
-        'Accuracy': round(float(accuracy_score(y_test, dummy_pred)), 4),
-        'Macro F1': round(float(f1_score(y_test, dummy_pred, average='macro')), 4),
+        'Macro F1': dummy_f1,
         'Acute Recall': 0.0
     }
 
@@ -201,7 +203,6 @@ def main():
         rep = classification_report(y_test, preds, labels=tier_order, output_dict=True, zero_division=0)
         diffs = np.abs([tier_idx[yt] - tier_idx[yp] for yt, yp in zip(y_test, preds)])
         clf_results[label] = {
-            'Accuracy': round(float(accuracy_score(y_test, preds)), 4),
             'Macro F1': round(float(f1_score(y_test, preds, average='macro')), 4),
             'Acute Precision': round(float(rep[acute_label]['precision']), 4),
             'Acute Recall': round(float(rep[acute_label]['recall']), 4),
@@ -215,7 +216,7 @@ def main():
         }
 
     for k, v in clf_results.items():
-        print(f"  {k:<45} -> Acc: {v['Accuracy']*100:.2f}% | Macro F1: {v['Macro F1']:.4f} | Acute Recall: {v['Acute Recall']*100:.1f}%")
+        print(f"  {k:<45} -> Macro F1: {v['Macro F1']:.4f} | Acute Recall: {v['Acute Recall']*100:.1f}%")
 
     # Feature Importances from tuned Random Forest
     rf_feat_imp = sorted(zip(all_features, best_rf.feature_importances_), key=lambda x: x[1], reverse=True)
@@ -254,9 +255,7 @@ def main():
         vs_sub_p = vs_sub.predict(X_test[:, indices])
 
         ablation_results[name] = {
-            'RF Accuracy': round(float(accuracy_score(y_test, rf_sub_p)), 4),
             'RF Macro F1': round(float(f1_score(y_test, rf_sub_p, average='macro')), 4),
-            'Soft Voting Accuracy': round(float(accuracy_score(y_test, vs_sub_p)), 4),
             'Soft Voting Macro F1': round(float(f1_score(y_test, vs_sub_p, average='macro')), 4)
         }
         print(f"  {name:<26} -> RF F1: {ablation_results[name]['RF Macro F1']:.4f} | Soft Voting F1: {ablation_results[name]['Soft Voting Macro F1']:.4f}")
@@ -360,19 +359,20 @@ def main():
     plt.tight_layout()
     save_fig(fig, 'fig4_correlation_matrix.png')
 
-    # FIG 6: Classification Benchmark (All Models including Voting Hard vs Soft)
-    fig, ax = plt.subplots(figsize=(11, 5.2))
+    # FIG 6: Classification Benchmark (Macro F1 Progression across All Models)
+    fig, ax = plt.subplots(figsize=(10.5, 5.2))
     clf_keys = [k for k in clf_results if not k.startswith('Dummy')]
-    acc_vals = [clf_results[k]['Accuracy'] for k in clf_keys]
     f1_vals = [clf_results[k]['Macro F1'] for k in clf_keys]
     x_idx = np.arange(len(clf_keys))
-    ax.bar(x_idx - 0.18, acc_vals, width=0.36, color='#6366f1', label='Test Accuracy')
-    ax.bar(x_idx + 0.18, f1_vals, width=0.36, color='#10b981', label='Test Macro F1')
+    bar_colors = ['#6366f1', '#8b5cf6', '#f59e0b', '#3b82f6', '#10b981']
+    bars = ax.bar(x_idx, f1_vals, width=0.52, color=bar_colors, edgecolor='white', linewidth=1.2)
+    for b, val in zip(bars, f1_vals):
+        ax.text(b.get_x() + b.get_width() / 2, val + 0.003, f"{val:.4f}", ha='center', va='bottom', fontsize=10, fontweight='bold', color='#1e293b')
     ax.set_xticks(x_idx)
     ax.set_xticklabels([k.split(' (')[0] + (' Hard' if 'Hard' in k else (' Soft' if 'Soft' in k else '')) for k in clf_keys], rotation=12)
-    ax.set_ylim(0.78, 0.97)
-    ax.set_title('Classification Progression vs. Dummy Floor (Acc: 42.9% | Macro F1: 0.1502)', fontsize=12, fontweight='bold')
-    ax.legend(loc='upper right')
+    ax.set_ylim(0.78, 0.96)
+    ax.set_ylabel('Test Macro F1-Score', fontweight='bold')
+    ax.set_title('Model Progression: Test Macro F1 vs. Dummy Floor (0.1502)', fontsize=12, fontweight='bold')
     plt.tight_layout()
     save_fig(fig, 'fig6_model_benchmarks.png')
 

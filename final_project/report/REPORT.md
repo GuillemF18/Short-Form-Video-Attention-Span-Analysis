@@ -11,7 +11,7 @@
 
 ## Abstract
 
-Vertical short-form media applications (TikTok, Instagram Reels, YouTube Shorts, Snapchat Spotlight) deliver rapid video stimuli that challenge sustained attention. Across 9,000 synthetic participant records, we investigate how daily short-form usage habits combined with neuro-fatigue indicators classify cognitive decay severity across four ordinal tiers (`cognitive_decay_tier`). Starting from 19 raw columns, we construct **20 clean numeric features (`X`)**, apply an 80/20 stratified split (`RANDOM_SEED = 42`, `Train = 7,200`, `Test = 1,800`), fit `StandardScaler` strictly on Train, and guard against the **Accuracy Paradox** (`Acute` tier = `1.17%`) by optimizing **Macro F1** alongside Accuracy against a blind `DummyClassifier` sanity floor (`42.94%` Accuracy, `0.1502` Macro F1). Tuning via Cross-Validation on Train, **`LogisticRegression` (`C=100.0`)** reaches `89.72%` Accuracy (`0.8690` Macro F1), **`SVC` RBF (`C=5.0, gamma=0.01`)** reaches `89.61%` (`0.8379` Macro F1), and **`RandomForestClassifier` (`max_depth=14, min_samples_leaf=3`)** achieves **`93.06%` Accuracy and `0.9246` Macro F1** (`100%` precision and `85.7%` recall on `Acute`, with **`0/1,800`** cross-tier jump errors). Combining all three in a **`VotingClassifier`**, Soft Voting outperforms Hard Voting (`91.33%` vs `90.67%` Accuracy), though unweighted `[1, 1, 1]` voting lets the two ~`89.7%` models outvote `Random Forest` on non-linear thresholds. Finally, multicollinearity diagnostics (`C=100` vs `C=0.1`) and systematic ablation studies confirm that combining causal habits with neuro-fatigue indicators yields peak triage accuracy, while swipe pacing velocity hurts cognitive stamina more than bedtime scrolling.
+Vertical short-form media applications (TikTok, Instagram Reels, YouTube Shorts, Snapchat Spotlight) deliver rapid video stimuli that challenge sustained attention. Across 9,000 synthetic participant records, we investigate how daily short-form usage habits combined with neuro-fatigue indicators classify cognitive decay severity across four ordinal tiers (`cognitive_decay_tier`). Starting from 19 raw columns, we construct **20 clean numeric features (`X`)**, apply an 80/20 stratified split (`RANDOM_SEED = 42`, `Train = 7,200`, `Test = 1,800`), fit `StandardScaler` strictly on Train, and reject Accuracy completely due to the **Accuracy Paradox** (`Acute` tier = `1.17%`; a blind `DummyClassifier` reaches `42.94%` Accuracy with `0.1502` Macro F1). Optimizing strictly with **Macro F1** and `Acute` recall, **`LogisticRegression` (`C=100.0`)** reaches `0.8690` Macro F1, **`SVC` RBF (`C=5.0, gamma=0.01`)** reaches `0.8379` Macro F1, and **`RandomForestClassifier` (`max_depth=14, min_samples_leaf=3`)** peaks at **`0.9246` Macro F1** (`100%` precision and `85.7%` recall on `Acute`, with **`0/1,800`** cross-tier jump errors). Combining all three in a **`VotingClassifier`**, Hard Voting (`0.8851` Macro F1) and Soft Voting (`0.8829` Macro F1) perform nearly identically, yet equal-weight `[1, 1, 1]` voting lets the two weaker models outvote `Random Forest` on non-linear thresholds. Finally, multicollinearity diagnostics (`C=100` vs `C=0.1`) and systematic ablation studies confirm that combining causal habits with neuro-fatigue indicators yields peak triage quality, while swipe pacing velocity hurts cognitive stamina more than bedtime scrolling.
 
 ---
 
@@ -54,20 +54,20 @@ We use the [Brain Rot: Short-Form Video & Attention Span dataset on Kaggle](http
 
 ## 3. Classification Modeling, Metaparameter Tuning & Critical Appraisal (Notebooks 2 & 3)
 
-### 3.1 Test Set Benchmark (`N = 1,800`, Tuned via CV `scoring='f1_macro'` on Train Only)
+### 3.1 Test Set Benchmark (`N = 1,800`, Evaluated Exclusively via `Macro F1` After Accuracy Paradox Rejection)
 
-| Model | Best CV Params | Test Accuracy (%) | Test Macro F1 | Acute Precision / Recall (`21`) | Exact / Jump Errors $\ge 2$ |
-|---|---|---|---|---|---|
-| **Dummy Baseline (Most Freq)** | `most_frequent` | 42.94% | 0.1502 | 0.00 / 0.00 (`0/21`) | 773 / — |
-| **Logistic Regression (L2)** | `C=100.0` (5-fold) | 89.72% | 0.8690 | 0.81 / 0.81 (`17/21`) | 1,615 / **0** |
-| **SVM (RBF Kernel)** | `C=5.0, gamma=0.01` | 89.61% | 0.8379 | 0.76 / 0.62 (`13/21`) | 1,613 / **0** |
-| **Random Forest (100 trees)** | `depth=14, leaf=3` | **93.06%** | **0.9246** | **1.00 / 0.86 (`18/21`)** | **1,675 / 0** |
-| **Voting Classifier (Hard)** | `[1, 1, 1]` votes | 90.67% | 0.8851 | 0.94 / 0.76 (`16/21`) | 1,632 / **0** |
-| **Voting Classifier (Soft)** | `[1, 1, 1]` probs | 91.33% | 0.8829 | 0.89 / 0.76 (`16/21`) | 1,644 / **0** |
+| Model | Best CV Params | Test Macro F1 | Acute Precision / Recall (`21`) | Exact / Jump Errors $\ge 2$ |
+|---|---|---|---|---|
+| **Dummy Baseline (Most Freq)** | `most_frequent` | 0.1502 | 0.00 / 0.00 (`0/21`) | 773 / — |
+| **Logistic Regression (L2)** | `C=100.0` (5-fold) | 0.8690 | 0.81 / 0.81 (`17/21`) | 1,615 / **0** |
+| **SVM (RBF Kernel)** | `C=5.0, gamma=0.01` | 0.8379 | 0.76 / 0.62 (`13/21`) | 1,613 / **0** |
+| **Random Forest (100 trees)** | `depth=14, leaf=3` | **0.9246** | **1.00 / 0.86 (`18/21`)** | **1,675 / 0** |
+| **Voting Classifier (Hard)** | `[1, 1, 1]` votes | 0.8851 | 0.94 / 0.76 (`16/21`) | 1,632 / **0** |
+| **Voting Classifier (Soft)** | `[1, 1, 1]` probs | 0.8829 | 0.89 / 0.76 (`16/21`) | 1,644 / **0** |
 
 ### 3.2 Critical Appraisal — *Do Results Make Sense?*
 1. **Zero Catastrophic Jump Errors (`0 / 1,800`):** Across every model, misclassifications occur strictly between adjacent ordinal tiers (`Normal ↔ Mild`, `Mild ↔ Severe`, `Severe ↔ Acute`), with `0` healthy users ever classified as `Severe` or `Acute`.
-2. **Why `Random Forest` Leads & Why Unweighted `Voting` Drops Below RF:** `Random Forest` captures non-linear interaction cliffs cleanly (`93.06%` Acc, `0.9246` Macro F1, `100%` `Acute` precision). While **Soft Voting beats Hard Voting** on overall Accuracy (`91.33%` vs `90.67%`, rescuing borderline cases via probabilities), unweighted `[1, 1, 1]` Voting pairs two weaker ~`89.7%` models against one `93.06%` model, so `LogReg` + `SVM RBF` outvote `Random Forest` 2-to-1 on non-linear boundaries (`Acute` recall `18/21 → 16/21`).
+2. **Why `Random Forest` Leads & Why Unweighted `Voting` Trails RF:** `Random Forest` captures non-linear interaction cliffs cleanly (**`0.9246` Macro F1**, `100%` `Acute` precision). Hard Voting (`0.8851`) and Soft Voting (`0.8829`) perform nearly identically under `Macro F1` (both catching `16/21` `Acute`), because unweighted `[1, 1, 1]` Voting pairs two weaker models (`0.8379`–`0.8690` Macro F1) against one `0.9246` model, letting `LogReg` + `SVM RBF` outvote `Random Forest` 2-to-1 on non-linear thresholds.
 3. **Multicollinearity Check (`LogReg C=100.0` vs `C=0.1`):** Weak $L_2$ regularization (`C=100.0`) allows high collinearity ($r = 0.85–0.95$) to flip weights negative (`brain_fog_score`, `short_form_ratio`), whereas strong regularization (`C=0.1`) restores coherent positive risk signs (`daily_estimated_swipes`, `dopamine_burnout_index`, `task_switch_latency_sec`) against protective `working_memory_score`.
 
 ---
@@ -77,22 +77,22 @@ We use the [Brain Rot: Short-Form Video & Attention Span dataset on Kaggle](http
 ### 4.1 Random Forest Feature Importances (Immune to Linear Sign-Flipping)
 1. `dopamine_burnout_index` (**28.70%**) · 2. `daily_estimated_swipes` (**18.58%**) · 3. `task_switch_latency_sec` (**12.46%**) · 4. `daily_short_form_hours` (**6.24%**) · 5. `brain_fog_score` (**6.13%**) · 6. `short_form_ratio` (**4.20%**) · 7. `working_memory_score` (**3.80%**).
 
-### 4.2 Ablation Study Results (`Random Forest` vs `Soft Voting`)
+### 4.2 Ablation Study Results (`Random Forest` vs `Soft Voting` Macro F1)
 
-| Experiment | RF Accuracy (%) | RF Macro F1 | Soft Voting Acc (%) | Soft Voting Macro F1 |
-|---|---|---|---|---|
-| **Full Model (`20` features)** | **93.06%** | **0.9246** | **91.33%** | 0.8829 |
-| **Causal Habits Only (`16` features)** | 87.22% | 0.7938 | 86.78% | 0.8279 |
-| **Neuro-Fatigue Metrics Only (`4`)** | 89.83% | 0.8847 | 90.39% | **0.9091** |
-| **Without Bedtime Scroll** | 92.83% | 0.9151 | 91.33% | 0.8903 |
-| **Without Swipe Velocity** | 92.11% | **0.9093** | 91.39% | 0.8971 |
+| Experiment | RF Macro F1 | Soft Voting Macro F1 |
+|---|---|---|
+| **Full Model (`20` features)** | **0.9246** | 0.8829 |
+| **Causal Habits Only (`16` features)** | 0.7938 | 0.8279 |
+| **Neuro-Fatigue Metrics Only (`4`)** | 0.8847 | **0.9091** |
+| **Without Bedtime Scroll** | 0.9151 | 0.8903 |
+| **Without Swipe Velocity** | **0.9093** | 0.8971 |
 
 **Key Insights:**
-1. **Habit + Fatigue Synergism:** Behavioral habits alone reach `87.22%` Acc (`0.7938` RF F1; `0.8279` Soft Voting F1), while adding the 4 neuro-fatigue scores lifts RF Macro F1 by **`+0.1308`** (`0.9246`).
+1. **Habit + Fatigue Synergism:** Behavioral habits alone reach `0.7938` RF Macro F1 (`0.8279` Soft Voting F1), while adding the 4 neuro-fatigue scores lifts RF Macro F1 by **`+0.1308`** (`0.9246`).
 2. **Low-Collinearity Rescue for `Soft Voting`:** On `Fatigue Metrics Only (4)`, removing collinear habit predictors lets **Soft Voting outperform Random Forest (`0.9091` vs `0.8847` F1)**.
 3. **Swipe Velocity > Bedtime Scroll:** Removing `Swipe Velocity` drops RF Macro F1 more (`-0.0153`) than removing `Bedtime Scroll` (`-0.0095`, which already correlates at $r=0.95$ with daily hours).
 
 ---
 
 ## 5. Conclusions
-Across our 4-stage pipeline, we validated our classification hypothesis cleanly (`Dummy` `0.1502` → `LogisticRegression` `0.8690` → `Voting Soft/Hard` `0.8829–0.8851` → **`Random Forest` `0.9246` Macro F1** / `93.06%` Acc), uncovered multicollinearity sign-flipping in weakly regularized linear weights, and proved experimentally that swipe pacing velocity drives simulated attention decay beyond gross watch hours.
+Across our 4-stage pipeline, rejecting Accuracy after the Accuracy Paradox check and evaluating strictly with **Macro F1** cleanly validated our classification hypothesis (`Dummy` `0.1502` → `SVM RBF` `0.8379` → `LogisticRegression` `0.8690` → `Voting Soft/Hard` `0.8829–0.8851` → **`Random Forest` `0.9246` Macro F1**), uncovered multicollinearity sign-flipping in weakly regularized linear weights, and proved experimentally that swipe pacing velocity drives simulated attention decay beyond gross watch hours.
